@@ -11,6 +11,8 @@ package io.element.android.libraries.matrix.ui.room.address
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import io.element.android.compound.theme.ElementTheme
 import io.element.android.libraries.designsystem.preview.ElementPreview
 import io.element.android.libraries.designsystem.preview.PreviewsDayNight
@@ -32,19 +34,14 @@ fun RoomAddressField(
     modifier: Modifier = Modifier,
 ) {
     TextField(
-        modifier = modifier.testTag(TestTags.roomAddressField),
+        modifier = modifier
+            .testTag(TestTags.roomAddressField)
+            .semantics { contentDescription = "#$address:$homeserverName" },
         value = address,
         label = label,
         leadingIcon = {
             Text(
                 text = "#",
-                style = ElementTheme.typography.fontBodyLgMedium,
-                color = ElementTheme.colors.textSecondary,
-            )
-        },
-        trailingIcon = {
-            Text(
-                text = homeserverName,
                 style = ElementTheme.typography.fontBodyLgMedium,
                 color = ElementTheme.colors.textSecondary,
             )

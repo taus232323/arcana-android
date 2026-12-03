@@ -25,8 +25,11 @@ interface EncryptionService {
 
     /**
      * Enable recovery. Observe enableProgressStateFlow to get progress and recovery key.
+     *
+     * [passphrase] is the account password. Another device can then open this backup with
+     * [recover] without a separate recovery key. `null` keeps a randomly generated recovery key.
      */
-    suspend fun enableRecovery(waitForBackupsToUpload: Boolean): Result<Unit>
+    suspend fun enableRecovery(waitForBackupsToUpload: Boolean, passphrase: String? = null): Result<Unit>
 
     /**
      * Change the recovery and return the new recovery key.

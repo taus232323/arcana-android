@@ -30,6 +30,7 @@ import io.element.android.libraries.matrix.api.core.SessionId
 import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.matrix.api.encryption.IdentityOidcResetHandle
 import io.element.android.libraries.matrix.api.encryption.IdentityPasswordResetHandle
+import io.element.android.libraries.matrix.api.encryption.RecoveryState
 import io.element.android.libraries.matrix.api.sync.SyncState
 import io.element.android.libraries.matrix.api.verification.SessionVerifiedStatus
 import io.element.android.libraries.matrix.impl.ClientBuilderSlidingSync
@@ -463,54 +464,106 @@ class RustMatrixAuthenticationService(
     }
 
     /**
-     * If the session is not verified, reset cross-signing with the account password so this device
-     * becomes the verified owner device (Arcana email-login trust model).
+     * Opens an existing key backup with the account password, or creates one on the first device.
      *
-     * Must run after sync has started: E2EE initialisation (and therefore a real verification
-     * status) only happens then. Retries when E2EE is not ready yet — a single failed attempt
-     * previously left the device unsigned and historical messages stuck on
-     * "verify this device". Do not block login waiting forever for [SessionVerifiedStatus.Verified]
-     * after reset; that status can lag until a later sync.
+     * A server backup must never be replaced by an identity reset: that backup holds the Megolm
+     * keys for historical messages, and a new cross-signing identity cannot read it. The account
+     * password is the recovery passphrase so a later device can call [EncryptionService.recover]
+     * without a separate recovery key.
+     *
+     * Must run after sync has started. Retries when E2EE is not ready yet.
      */
     private suspend fun MatrixClient.ensureDeviceIdentityVerified(password: String) {
         withTimeoutOrNull(20.seconds) {
             syncService.syncState.first { it == SyncState.Running }
             sessionVerificationService.sessionVerifiedStatus.first { it != SessionVerifiedStatus.Unknown }
         }
-        if (sessionVerificationService.sessionVerifiedStatus.value.isVerified()) {
-            Timber.d("Session already verified, skipping identity bootstrap")
-            return
-        }
 
         repeat(IDENTITY_BOOTSTRAP_ATTEMPTS) { attempt ->
-            if (sessionVerificationService.sessionVerifiedStatus.value.isVerified()) {
-                return
-            }
             Timber.i(
-                "Session verification status is ${sessionVerificationService.sessionVerifiedStatus.value} — " +
-                    "bootstrapping identity after email auth (attempt ${attempt + 1}/$IDENTITY_BOOTSTRAP_ATTEMPTS)"
+                "Securing history after email auth (attempt ${attempt + 1}/$IDENTITY_BOOTSTRAP_ATTEMPTS), " +
+                    "verification=${sessionVerificationService.sessionVerifiedStatus.value}",
             )
-            if (bootstrapIdentityOnce(password)) {
-                // Best-effort: let verified status catch up without hanging login.
-                val verified = withTimeoutOrNull(5.seconds) {
-                    sessionVerificationService.sessionVerifiedStatus.first { it.isVerified() }
-                } != null
-                if (verified) {
-                    Timber.i("Session verified after identity bootstrap")
-                } else {
-                    Timber.w("Identity bootstrap finished but verified status not yet observed")
-                }
-                // Ensure key backup is enabled so future history can be restored on new devices.
-                encryptionService.enableBackups()
-                    .onSuccess { Timber.i("Key backup enabled after identity bootstrap") }
-                    .onFailure { error -> Timber.w(error, "Failed to enable key backup after identity bootstrap") }
+            if (secureHistoryBackup(password)) {
                 return
             }
             if (attempt < IDENTITY_BOOTSTRAP_ATTEMPTS - 1) {
                 delay(IDENTITY_BOOTSTRAP_RETRY_DELAY)
             }
         }
-        Timber.e("Identity bootstrap failed after $IDENTITY_BOOTSTRAP_ATTEMPTS attempts — device may remain unverified")
+        Timber.e("Identity bootstrap failed after $IDENTITY_BOOTSTRAP_ATTEMPTS attempts — historical messages may stay unavailable")
+    }
+
+    /**
+     * @return true when the backup was opened or a new password backup was created.
+     */
+    private suspend fun MatrixClient.secureHistoryBackup(password: String): Boolean {
+        val verified = sessionVerificationService.sessionVerifiedStatus.value.isVerified()
+        val recovery = encryptionService.recoveryStateStateFlow.value
+        if (verified && recovery == RecoveryState.ENABLED) {
+            Timber.d("Session already verified and recovery is enabled")
+            return true
+        }
+
+        return when (existingKeyBackup()) {
+            ExistingKeyBackup.PRESENT -> {
+                if (recoverExistingBackup(password)) {
+                    true
+                } else if (verified && encryptionService.recoveryStateStateFlow.value == RecoveryState.DISABLED) {
+                    Timber.i("Account password did not open the backup; publishing password recovery from this verified device")
+                    enablePasswordRecovery(password)
+                } else {
+                    Timber.e("Existing key backup could not be opened with the account password. Identity was not reset")
+                    false
+                }
+            }
+            ExistingKeyBackup.UNKNOWN -> {
+                Timber.e("Key backup state is unknown, refusing to reset identity")
+                false
+            }
+            ExistingKeyBackup.ABSENT -> {
+                if (verified) {
+                    enablePasswordRecovery(password)
+                } else {
+                    Timber.i("No key backup on the server, creating a new identity and password recovery")
+                    if (bootstrapIdentityOnce(password)) {
+                        enablePasswordRecovery(password)
+                    } else {
+                        false
+                    }
+                }
+            }
+        }
+    }
+
+    private suspend fun MatrixClient.recoverExistingBackup(password: String): Boolean {
+        return encryptionService.recover(password)
+            .onSuccess { Timber.i("Recovered key backup with the account password") }
+            .onFailure { error -> Timber.e(error, "Failed recovering key backup") }
+            .isSuccess
+    }
+
+    private suspend fun MatrixClient.enablePasswordRecovery(password: String): Boolean {
+        return encryptionService.enableRecovery(waitForBackupsToUpload = false, passphrase = password)
+            .onSuccess { Timber.i("Password recovery enabled") }
+            .onFailure { error -> Timber.e(error, "Failed enabling password recovery") }
+            .isSuccess
+    }
+
+    private enum class ExistingKeyBackup { PRESENT, ABSENT, UNKNOWN }
+
+    private suspend fun MatrixClient.existingKeyBackup(): ExistingKeyBackup {
+        val recovery = encryptionService.recoveryStateStateFlow.value
+        if (recovery == RecoveryState.ENABLED || recovery == RecoveryState.INCOMPLETE) {
+            return ExistingKeyBackup.PRESENT
+        }
+        return encryptionService.doesBackupExistOnServer().fold(
+            onSuccess = { exists -> if (exists) ExistingKeyBackup.PRESENT else ExistingKeyBackup.ABSENT },
+            onFailure = { error ->
+                Timber.e(error, "Failed checking whether a key backup exists")
+                ExistingKeyBackup.UNKNOWN
+            },
+        )
     }
 
     /**
