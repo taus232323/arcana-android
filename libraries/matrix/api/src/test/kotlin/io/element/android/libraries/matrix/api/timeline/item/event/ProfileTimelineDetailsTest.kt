@@ -13,33 +13,35 @@ import io.element.android.libraries.matrix.api.core.UserId
 import org.junit.Test
 
 private const val A_USER_ID = "@foo:example.org"
+private const val A_DISPLAY_USER_ID = "@foo"
 private val aUserId = UserId(A_USER_ID)
 
 class ProfileTimelineDetailsTest {
     @Test
-    fun `getDisambiguatedDisplayName of Unavailable should be equal to userId`() {
-        assertThat(ProfileDetails.Unavailable.getDisambiguatedDisplayName(aUserId)).isEqualTo(A_USER_ID)
+    fun `getDisambiguatedDisplayName of Unavailable should be equal to the user localpart`() {
+        assertThat(ProfileDetails.Unavailable.getDisambiguatedDisplayName(aUserId)).isEqualTo(A_DISPLAY_USER_ID)
     }
 
     @Test
-    fun `getDisambiguatedDisplayName of Error should be equal to userId`() {
-        assertThat(ProfileDetails.Error("An error").getDisambiguatedDisplayName(aUserId)).isEqualTo(A_USER_ID)
+    fun `getDisambiguatedDisplayName of Error should be equal to the user localpart`() {
+        assertThat(ProfileDetails.Error("An error").getDisambiguatedDisplayName(aUserId)).isEqualTo(A_DISPLAY_USER_ID)
     }
 
     @Test
-    fun `getDisambiguatedDisplayName of Pending should be equal to userId`() {
-        assertThat(ProfileDetails.Pending.getDisambiguatedDisplayName(aUserId)).isEqualTo(A_USER_ID)
+    fun `getDisambiguatedDisplayName of Pending should be equal to the user localpart`() {
+        assertThat(ProfileDetails.Pending.getDisambiguatedDisplayName(aUserId)).isEqualTo(A_DISPLAY_USER_ID)
     }
 
     @Test
-    fun `getDisambiguatedDisplayName of Ready without display name should be equal to userId`() {
+    fun `getDisambiguatedDisplayName of Ready without display name should be equal to the user localpart`() {
         assertThat(
             ProfileDetails.Ready(
                 displayName = null,
                 displayNameAmbiguous = false,
                 avatarUrl = null,
+                displayedStatus = null,
             ).getDisambiguatedDisplayName(aUserId)
-        ).isEqualTo(A_USER_ID)
+        ).isEqualTo(A_DISPLAY_USER_ID)
     }
 
     @Test
@@ -49,6 +51,7 @@ class ProfileTimelineDetailsTest {
                 displayName = "Alice",
                 displayNameAmbiguous = false,
                 avatarUrl = null,
+                displayedStatus = null,
             ).getDisambiguatedDisplayName(aUserId)
         ).isEqualTo("Alice")
     }
@@ -60,7 +63,8 @@ class ProfileTimelineDetailsTest {
                 displayName = "Alice",
                 displayNameAmbiguous = true,
                 avatarUrl = null,
+                displayedStatus = null,
             ).getDisambiguatedDisplayName(aUserId)
-        ).isEqualTo("Alice ($A_USER_ID)")
+        ).isEqualTo("Alice ($A_DISPLAY_USER_ID)")
     }
 }

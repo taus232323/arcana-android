@@ -55,7 +55,7 @@ class RoomListSearchPresenter(
         var isSearchingUsers by remember { mutableStateOf(false) }
 
         LaunchedEffect(searchQuery.text) {
-            dataSource.setSearchQuery(searchQuery.text.toString())
+            dataSource.setSearchQuery(searchQuery = searchQuery.text.toString(), additionalFilters = null)
         }
 
         val queryText = searchQuery.text.toString()

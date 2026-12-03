@@ -10,7 +10,7 @@ package io.element.android.features.home.impl.search
 
 import com.google.common.truth.Truth.assertThat
 import io.element.android.features.home.impl.datasource.aRoomListRoomSummaryFactory
-import io.element.android.features.invitepeople.test.FakeStartDMAction
+import io.element.android.features.startchat.test.FakeStartDMAction
 import io.element.android.features.startchat.api.StartDMAction
 import io.element.android.libraries.dateformatter.test.FakeDateFormatter
 import io.element.android.libraries.eventformatter.test.FakeRoomLatestEventFormatter
@@ -55,9 +55,7 @@ class RoomListSearchPresenterTest {
                 assertThat(state.isSearchActive).isTrue()
                 state.eventSink(RoomListSearchEvent.ToggleSearchVisibility)
             }
-            awaitItem().let { state ->
-                assertThat(state.isSearchActive).isFalse()
-            }
+            assertThat(awaitItem().isSearchActive).isFalse()
         }
     }
 
@@ -69,14 +67,13 @@ class RoomListSearchPresenterTest {
         )
         val presenter = createRoomListSearchPresenter(roomListService)
         presenter.test {
-            awaitItem().let { state ->
-                assertThat(
-                    roomList.currentFilter.value
-                ).isEqualTo(
-                    RoomListFilter.None
-                )
-                state.query.edit { append("Search") }
-            }
+            val initialState = awaitItem()
+            assertThat(
+                roomList.currentFilter.value
+            ).isEqualTo(
+                RoomListFilter.None
+            )
+            initialState.query.edit { append("Search") }
             awaitItem().let { state ->
                 assertThat(state.query.text).isEqualTo("Search")
                 assertThat(
@@ -86,14 +83,12 @@ class RoomListSearchPresenterTest {
                 )
                 state.eventSink(RoomListSearchEvent.ClearQuery)
             }
-            awaitItem().let { state ->
-                assertThat(state.query.text.toString()).isEmpty()
-                assertThat(
-                    roomList.currentFilter.value
-                ).isEqualTo(
-                    RoomListFilter.None
-                )
-            }
+            assertThat(awaitItem().query.text.toString()).isEmpty()
+            assertThat(
+                roomList.currentFilter.value
+            ).isEqualTo(
+                RoomListFilter.None
+            )
         }
     }
 
@@ -105,19 +100,13 @@ class RoomListSearchPresenterTest {
         )
         val presenter = createRoomListSearchPresenter(roomListService)
         presenter.test {
-            awaitItem().let { state ->
-                assertThat(state.results).isEmpty()
-            }
+            assertThat(awaitItem().results).isEmpty()
             roomList.summaries.emit(
                 listOf(aRoomSummary())
             )
-            awaitItem().let { state ->
-                assertThat(state.results).hasSize(1)
-            }
+            assertThat(awaitItem().results).hasSize(1)
             roomList.summaries.emit(emptyList())
-            awaitItem().let { state ->
-                assertThat(state.results).isEmpty()
-            }
+            assertThat(awaitItem().results).isEmpty()
         }
     }
 

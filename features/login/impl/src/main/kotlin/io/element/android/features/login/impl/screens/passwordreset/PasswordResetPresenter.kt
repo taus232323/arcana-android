@@ -18,6 +18,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
+import io.element.android.appconfig.AuthenticationConfig
 import io.element.android.features.login.impl.accountprovider.AccountProviderDataSource
 import io.element.android.features.login.impl.nativeauth.MatrixNativeAuthService
 import io.element.android.features.login.impl.nativeauth.PasswordResetResult
@@ -122,7 +123,7 @@ class PasswordResetPresenter(
                     when (step.value) {
                         PasswordResetStep.Email -> {
                             localCoroutineScope.startReset(
-                                homeserverUrl = accountProvider.url,
+                                homeserverUrl = AuthenticationConfig.DEFAULT_HOMESERVER_URL,
                                 email = formState.value.email.trim(),
                                 pendingPasswordReset = pendingPasswordReset,
                                 resetAction = resetAction,

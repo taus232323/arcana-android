@@ -8,7 +8,7 @@
 package io.element.android.features.login.impl.screens.passwordreset
 
 import android.os.Parcelable
-import io.element.android.features.login.impl.accountprovider.AccountProvider
+import io.element.android.libraries.matrix.api.accountprovider.AccountProvider
 import io.element.android.features.login.impl.nativeauth.PendingPasswordReset
 import io.element.android.libraries.architecture.AsyncData
 import kotlinx.parcelize.Parcelize

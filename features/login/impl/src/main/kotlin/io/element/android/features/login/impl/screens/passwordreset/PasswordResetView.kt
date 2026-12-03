@@ -128,9 +128,9 @@ fun PasswordResetView(
                     PasswordResetStep.Credentials -> stringResource(R.string.screen_password_reset_credentials_step_title)
                 },
                 subTitle = when (state.step) {
-                    PasswordResetStep.Email -> stringResource(R.string.screen_password_reset_email_step_subtitle, state.accountProvider.title)
+                    PasswordResetStep.Email -> stringResource(R.string.screen_password_reset_email_step_subtitle, state.accountProvider.friendlyServerName())
                     PasswordResetStep.Code -> stringResource(R.string.screen_password_reset_code_step_subtitle, state.formState.email)
-                    PasswordResetStep.Credentials -> stringResource(R.string.screen_password_reset_credentials_step_subtitle, state.accountProvider.title)
+                    PasswordResetStep.Credentials -> stringResource(R.string.screen_password_reset_credentials_step_subtitle, state.accountProvider.friendlyServerName())
                 },
             )
             Spacer(Modifier.height(32.dp))

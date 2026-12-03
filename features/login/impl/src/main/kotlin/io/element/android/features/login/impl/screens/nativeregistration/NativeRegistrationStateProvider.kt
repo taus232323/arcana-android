@@ -8,8 +8,8 @@
 package io.element.android.features.login.impl.screens.nativeregistration
 
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
-import io.element.android.features.login.impl.accountprovider.AccountProvider
-import io.element.android.features.login.impl.accountprovider.anAccountProvider
+import io.element.android.libraries.matrix.api.accountprovider.AccountProvider
+import io.element.android.features.login.impl.accountprovider.anAccountProviderManaged
 import io.element.android.features.login.impl.nativeauth.PendingRegistration
 import io.element.android.libraries.architecture.AsyncData
 import io.element.android.libraries.matrix.api.core.SessionId
@@ -26,7 +26,7 @@ open class NativeRegistrationStateProvider : PreviewParameterProvider<NativeRegi
 }
 
 fun aNativeRegistrationState(
-    accountProvider: AccountProvider = anAccountProvider(),
+    accountProvider: AccountProvider = anAccountProviderManaged(),
     formState: NativeRegistrationFormState = NativeRegistrationFormState.Default,
     step: NativeRegistrationStep = NativeRegistrationStep.Email,
     registerAction: AsyncData<SessionId> = AsyncData.Uninitialized,

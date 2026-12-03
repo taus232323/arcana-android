@@ -23,7 +23,6 @@ import io.element.android.libraries.matrix.api.room.RoomMember
 import io.element.android.libraries.matrix.api.room.RoomMembersState
 import io.element.android.libraries.matrix.api.room.RoomMembershipObserver
 import io.element.android.libraries.matrix.api.room.draft.ComposerDraft
-import io.element.android.libraries.matrix.api.room.isDm
 import io.element.android.libraries.matrix.api.room.powerlevels.RoomPermissions
 import io.element.android.libraries.matrix.api.room.powerlevels.RoomPowerLevelsValues
 import io.element.android.libraries.matrix.api.room.tombstone.PredecessorRoom
@@ -43,10 +42,11 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.plus
 import kotlinx.coroutines.withContext
 import org.matrix.rustcomponents.sdk.CallDeclineListener
-import org.matrix.rustcomponents.sdk.RoomInfoListener
 import org.matrix.rustcomponents.sdk.use
 import timber.log.Timber
 import uniffi.matrix_sdk_base.EncryptionState
@@ -77,13 +77,9 @@ class RustBaseRoom(
 
     override val roomCoroutineScope = sessionCoroutineScope.childScope(coroutineDispatchers.main, "RoomScope-$roomId")
 
-    override val roomInfoFlow: StateFlow<RoomInfo> = mxCallbackFlow {
-        innerRoom.subscribeToRoomInfoUpdates(object : RoomInfoListener {
-            override fun call(roomInfo: org.matrix.rustcomponents.sdk.RoomInfo) {
-                channel.trySend(roomInfoMapper.map(roomInfo))
-            }
-        })
-    }.stateIn(roomCoroutineScope, started = SharingStarted.Lazily, initialValue = initialRoomInfo)
+    override val roomInfoFlow: StateFlow<RoomInfo> = innerRoom.roomInfoUpdates(coroutineDispatchers)
+        .map { roomInfoMapper.map(it) }
+        .stateIn(roomCoroutineScope + coroutineDispatchers.io, started = SharingStarted.Lazily, initialValue = initialRoomInfo)
 
     override fun predecessorRoom(): PredecessorRoom? {
         return runCatchingExceptions { innerRoom.predecessorRoom()?.map() }
@@ -105,7 +101,7 @@ class RustBaseRoom(
 
     override suspend fun getMembers(limit: Int) = withContext(roomDispatcher) {
         runCatchingExceptions {
-            innerRoom.members().use {
+            innerRoom.membersFetchingGlobalProfiles().use {
                 it.nextChunk(limit.toUInt()).orEmpty().map { roomMember ->
                     RoomMemberMapper.map(roomMember)
                 }
@@ -119,7 +115,7 @@ class RustBaseRoom(
                 innerRoom.membersNoSync().use { members ->
                     members.nextChunk(members.len())
                         ?.map(RoomMemberMapper::map)
-                        ?.firstOrNull { roomMember -> roomMember.userId != sessionId && roomMember.membership.isActive() }
+                        ?.firstOrNull { roomMember -> !roomMember.isServiceMember && roomMember.userId != sessionId && roomMember.membership.isActive() }
                 }
             } else {
                 null
@@ -201,12 +197,6 @@ class RustBaseRoom(
         }
     }
 
-    override suspend fun clearEventCacheStorage(): Result<Unit> = withContext(roomDispatcher) {
-        runCatchingExceptions {
-            innerRoom.clearEventCacheStorage()
-        }
-    }
-
     override suspend fun setIsFavorite(isFavorite: Boolean): Result<Unit> = withContext(roomDispatcher) {
         runCatchingExceptions {
             innerRoom.setIsFavourite(isFavorite, null)
@@ -283,14 +273,12 @@ class RustBaseRoom(
         }
     }
 
-    override suspend fun subscribeToCallDecline(notificationEventId: EventId): Flow<UserId> = withContext(roomDispatcher) {
-        mxCallbackFlow {
-            innerRoom.subscribeToCallDeclineEvents(notificationEventId.value, object : CallDeclineListener {
-                override fun call(declinerUserId: String) {
-                    trySend(UserId(declinerUserId))
-                }
-            })
-        }
+    override fun subscribeToCallDecline(notificationEventId: EventId): Flow<UserId> = mxCallbackFlow {
+        innerRoom.subscribeToCallDeclineEvents(notificationEventId.value, object : CallDeclineListener {
+            override fun call(declinerUserId: String) {
+                trySend(UserId(declinerUserId))
+            }
+        })
     }
 
     override suspend fun threadRootIdForEvent(eventId: EventId): Result<ThreadId?> = withContext(roomDispatcher) {

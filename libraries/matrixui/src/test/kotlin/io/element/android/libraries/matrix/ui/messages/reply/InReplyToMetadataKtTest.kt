@@ -8,7 +8,6 @@
 
 package io.element.android.libraries.matrix.ui.messages.reply
 
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.cash.molecule.RecompositionMode
 import app.cash.molecule.moleculeFlow
 import app.cash.turbine.test
@@ -25,6 +24,8 @@ import io.element.android.libraries.matrix.api.timeline.item.event.EventContent
 import io.element.android.libraries.matrix.api.timeline.item.event.FailedToParseMessageLikeContent
 import io.element.android.libraries.matrix.api.timeline.item.event.FailedToParseStateContent
 import io.element.android.libraries.matrix.api.timeline.item.event.FileMessageType
+import io.element.android.libraries.matrix.api.timeline.item.event.GalleryItemType
+import io.element.android.libraries.matrix.api.timeline.item.event.GalleryMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.ImageMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.LocationMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.OtherState
@@ -47,22 +48,19 @@ import io.element.android.libraries.matrix.test.timeline.item.event.aRoomMembers
 import io.element.android.libraries.matrix.ui.components.A_BLUR_HASH
 import io.element.android.libraries.matrix.ui.components.AttachmentThumbnailInfo
 import io.element.android.libraries.matrix.ui.components.AttachmentThumbnailType
+import io.element.android.tests.testutils.robolectric.RobolectricTest
 import io.element.android.tests.testutils.withConfigurationAndContext
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
-import org.junit.runner.RunWith
 import kotlin.time.Duration.Companion.minutes
 
-@RunWith(AndroidJUnit4::class)
-class InReplyToMetadataKtTest {
+class InReplyToMetadataKtTest : RobolectricTest() {
     @Test
     fun `any message content`() = runTest {
         moleculeFlow(RecompositionMode.Immediate) {
             anInReplyToDetailsReady(eventContent = aMessageContent()).metadata(hideImage = false)
         }.test {
-            awaitItem().let {
-                assertThat(it).isEqualTo(InReplyToMetadata.Text("textContent"))
-            }
+            assertThat(awaitItem()).isEqualTo(InReplyToMetadata.Text("textContent"))
         }
     }
 
@@ -81,18 +79,16 @@ class InReplyToMetadataKtTest {
                 )
             ).metadata(hideImage = false)
         }.test {
-            awaitItem().let {
-                assertThat(it).isEqualTo(
-                    InReplyToMetadata.Thumbnail(
-                        attachmentThumbnailInfo = AttachmentThumbnailInfo(
-                            thumbnailSource = aMediaSource(),
-                            textContent = "body",
-                            type = AttachmentThumbnailType.Image,
-                            blurHash = A_BLUR_HASH,
-                        )
+            assertThat(awaitItem()).isEqualTo(
+                InReplyToMetadata.Thumbnail(
+                    attachmentThumbnailInfo = AttachmentThumbnailInfo(
+                        thumbnailSource = aMediaSource(),
+                        textContent = "body",
+                        type = AttachmentThumbnailType.Image,
+                        blurHash = A_BLUR_HASH,
                     )
                 )
-            }
+            )
         }
     }
 
@@ -111,18 +107,16 @@ class InReplyToMetadataKtTest {
                 )
             ).metadata(hideImage = true)
         }.test {
-            awaitItem().let {
-                assertThat(it).isEqualTo(
-                    InReplyToMetadata.Thumbnail(
-                        attachmentThumbnailInfo = AttachmentThumbnailInfo(
-                            thumbnailSource = null,
-                            textContent = "body",
-                            type = AttachmentThumbnailType.Image,
-                            blurHash = A_BLUR_HASH,
-                        )
+            assertThat(awaitItem()).isEqualTo(
+                InReplyToMetadata.Thumbnail(
+                    attachmentThumbnailInfo = AttachmentThumbnailInfo(
+                        thumbnailSource = null,
+                        textContent = "body",
+                        type = AttachmentThumbnailType.Image,
+                        blurHash = A_BLUR_HASH,
                     )
                 )
-            }
+            )
         }
     }
 
@@ -139,18 +133,16 @@ class InReplyToMetadataKtTest {
                 )
             ).metadata(hideImage = false)
         }.test {
-            awaitItem().let {
-                assertThat(it).isEqualTo(
-                    InReplyToMetadata.Thumbnail(
-                        attachmentThumbnailInfo = AttachmentThumbnailInfo(
-                            thumbnailSource = aMediaSource(url = "url"),
-                            textContent = "body",
-                            type = AttachmentThumbnailType.Image,
-                            blurHash = A_BLUR_HASH,
-                        )
+            assertThat(awaitItem()).isEqualTo(
+                InReplyToMetadata.Thumbnail(
+                    attachmentThumbnailInfo = AttachmentThumbnailInfo(
+                        thumbnailSource = aMediaSource(url = "url"),
+                        textContent = "body",
+                        type = AttachmentThumbnailType.Image,
+                        blurHash = A_BLUR_HASH,
                     )
                 )
-            }
+            )
         }
     }
 
@@ -167,18 +159,16 @@ class InReplyToMetadataKtTest {
                 )
             ).metadata(hideImage = true)
         }.test {
-            awaitItem().let {
-                assertThat(it).isEqualTo(
-                    InReplyToMetadata.Thumbnail(
-                        attachmentThumbnailInfo = AttachmentThumbnailInfo(
-                            thumbnailSource = null,
-                            textContent = "body",
-                            type = AttachmentThumbnailType.Image,
-                            blurHash = A_BLUR_HASH,
-                        )
+            assertThat(awaitItem()).isEqualTo(
+                InReplyToMetadata.Thumbnail(
+                    attachmentThumbnailInfo = AttachmentThumbnailInfo(
+                        thumbnailSource = null,
+                        textContent = "body",
+                        type = AttachmentThumbnailType.Image,
+                        blurHash = A_BLUR_HASH,
                     )
                 )
-            }
+            )
         }
     }
 
@@ -197,18 +187,16 @@ class InReplyToMetadataKtTest {
                 )
             ).metadata(hideImage = false)
         }.test {
-            awaitItem().let {
-                assertThat(it).isEqualTo(
-                    InReplyToMetadata.Thumbnail(
-                        attachmentThumbnailInfo = AttachmentThumbnailInfo(
-                            thumbnailSource = aMediaSource(),
-                            textContent = "body",
-                            type = AttachmentThumbnailType.Video,
-                            blurHash = A_BLUR_HASH,
-                        )
+            assertThat(awaitItem()).isEqualTo(
+                InReplyToMetadata.Thumbnail(
+                    attachmentThumbnailInfo = AttachmentThumbnailInfo(
+                        thumbnailSource = aMediaSource(),
+                        textContent = "body",
+                        type = AttachmentThumbnailType.Video,
+                        blurHash = A_BLUR_HASH,
                     )
                 )
-            }
+            )
         }
     }
 
@@ -227,18 +215,16 @@ class InReplyToMetadataKtTest {
                 )
             ).metadata(hideImage = true)
         }.test {
-            awaitItem().let {
-                assertThat(it).isEqualTo(
-                    InReplyToMetadata.Thumbnail(
-                        attachmentThumbnailInfo = AttachmentThumbnailInfo(
-                            thumbnailSource = null,
-                            textContent = "body",
-                            type = AttachmentThumbnailType.Video,
-                            blurHash = A_BLUR_HASH,
-                        )
+            assertThat(awaitItem()).isEqualTo(
+                InReplyToMetadata.Thumbnail(
+                    attachmentThumbnailInfo = AttachmentThumbnailInfo(
+                        thumbnailSource = null,
+                        textContent = "body",
+                        type = AttachmentThumbnailType.Video,
+                        blurHash = A_BLUR_HASH,
                     )
                 )
-            }
+            )
         }
     }
 
@@ -262,18 +248,16 @@ class InReplyToMetadataKtTest {
                 )
             ).metadata(hideImage = false)
         }.test {
-            awaitItem().let {
-                assertThat(it).isEqualTo(
-                    InReplyToMetadata.Thumbnail(
-                        attachmentThumbnailInfo = AttachmentThumbnailInfo(
-                            thumbnailSource = aMediaSource(),
-                            textContent = "body",
-                            type = AttachmentThumbnailType.File,
-                            blurHash = null,
-                        )
+            assertThat(awaitItem()).isEqualTo(
+                InReplyToMetadata.Thumbnail(
+                    attachmentThumbnailInfo = AttachmentThumbnailInfo(
+                        thumbnailSource = aMediaSource(),
+                        textContent = "body",
+                        type = AttachmentThumbnailType.File,
+                        blurHash = null,
                     )
                 )
-            }
+            )
         }
     }
 
@@ -297,18 +281,16 @@ class InReplyToMetadataKtTest {
                 )
             ).metadata(hideImage = true)
         }.test {
-            awaitItem().let {
-                assertThat(it).isEqualTo(
-                    InReplyToMetadata.Thumbnail(
-                        attachmentThumbnailInfo = AttachmentThumbnailInfo(
-                            thumbnailSource = null,
-                            textContent = "body",
-                            type = AttachmentThumbnailType.File,
-                            blurHash = null,
-                        )
+            assertThat(awaitItem()).isEqualTo(
+                InReplyToMetadata.Thumbnail(
+                    attachmentThumbnailInfo = AttachmentThumbnailInfo(
+                        thumbnailSource = null,
+                        textContent = "body",
+                        type = AttachmentThumbnailType.File,
+                        blurHash = null,
                     )
                 )
-            }
+            )
         }
     }
 
@@ -331,17 +313,15 @@ class InReplyToMetadataKtTest {
                 )
             ).metadata(hideImage = false)
         }.test {
-            awaitItem().let {
-                assertThat(it).isEqualTo(
-                    InReplyToMetadata.Thumbnail(
-                        attachmentThumbnailInfo = AttachmentThumbnailInfo(
-                            textContent = "body",
-                            type = AttachmentThumbnailType.Audio,
-                            blurHash = null,
-                        )
+            assertThat(awaitItem()).isEqualTo(
+                InReplyToMetadata.Thumbnail(
+                    attachmentThumbnailInfo = AttachmentThumbnailInfo(
+                        textContent = "body",
+                        type = AttachmentThumbnailType.Audio,
+                        blurHash = null,
                     )
                 )
-            }
+            )
         }
     }
 
@@ -361,18 +341,16 @@ class InReplyToMetadataKtTest {
                 ).metadata(hideImage = false)
             }
         }.test {
-            awaitItem().let {
-                assertThat(it).isEqualTo(
-                    InReplyToMetadata.Thumbnail(
-                        attachmentThumbnailInfo = AttachmentThumbnailInfo(
-                            thumbnailSource = null,
-                            textContent = "Shared location",
-                            type = AttachmentThumbnailType.Location,
-                            blurHash = null,
-                        )
+            assertThat(awaitItem()).isEqualTo(
+                InReplyToMetadata.Thumbnail(
+                    attachmentThumbnailInfo = AttachmentThumbnailInfo(
+                        thumbnailSource = null,
+                        textContent = "Shared location",
+                        type = AttachmentThumbnailType.Location,
+                        blurHash = null,
                     )
                 )
-            }
+            )
         }
     }
 
@@ -394,18 +372,228 @@ class InReplyToMetadataKtTest {
                 ).metadata(hideImage = false)
             }
         }.test {
-            awaitItem().let {
-                assertThat(it).isEqualTo(
-                    InReplyToMetadata.Thumbnail(
-                        attachmentThumbnailInfo = AttachmentThumbnailInfo(
-                            thumbnailSource = null,
-                            textContent = "Voice message",
-                            type = AttachmentThumbnailType.Voice,
-                            blurHash = null,
-                        )
+            assertThat(awaitItem()).isEqualTo(
+                InReplyToMetadata.Thumbnail(
+                    attachmentThumbnailInfo = AttachmentThumbnailInfo(
+                        thumbnailSource = null,
+                        textContent = "Voice message",
+                        type = AttachmentThumbnailType.Voice,
+                        blurHash = null,
                     )
                 )
+            )
+        }
+    }
+
+    @Test
+    fun `a gallery message with all media items shows media count`() = runTest {
+        moleculeFlow(RecompositionMode.Immediate) {
+            withConfigurationAndContext {
+                anInReplyToDetailsReady(
+                    eventContent = aMessageContent(
+                        messageType = GalleryMessageType(
+                            body = "",
+                            formatted = null,
+                            items = listOf(
+                                GalleryItemType.Image(
+                                    ImageMessageType(
+                                        filename = "image1.jpg",
+                                        caption = null,
+                                        formattedCaption = null,
+                                        source = aMediaSource(),
+                                        info = anImageInfo(),
+                                    )
+                                ),
+                                GalleryItemType.Image(
+                                    ImageMessageType(
+                                        filename = "image2.jpg",
+                                        caption = null,
+                                        formattedCaption = null,
+                                        source = aMediaSource(),
+                                        info = anImageInfo(),
+                                    )
+                                ),
+                            ),
+                        )
+                    ),
+                    textContent = "",
+                ).metadata(hideImage = false)
             }
+        }.test {
+            assertThat(awaitItem()).isEqualTo(
+                InReplyToMetadata.Thumbnail(
+                    attachmentThumbnailInfo = AttachmentThumbnailInfo(
+                        thumbnailSource = aMediaSource(),
+                        textContent = "2 media items…",
+                        type = AttachmentThumbnailType.Image,
+                        blurHash = A_BLUR_HASH,
+                    )
+                )
+            )
+        }
+    }
+
+    @Test
+    fun `a gallery message with attachment items shows attachment count`() = runTest {
+        moleculeFlow(RecompositionMode.Immediate) {
+            withConfigurationAndContext {
+                anInReplyToDetailsReady(
+                    eventContent = aMessageContent(
+                        messageType = GalleryMessageType(
+                            body = "",
+                            formatted = null,
+                            items = listOf(
+                                GalleryItemType.File(
+                                    FileMessageType(
+                                        filename = "doc1.pdf",
+                                        caption = null,
+                                        formattedCaption = null,
+                                        source = aMediaSource(),
+                                        info = FileInfo(
+                                            mimetype = null,
+                                            size = null,
+                                            thumbnailInfo = null,
+                                            thumbnailSource = null,
+                                        ),
+                                    )
+                                ),
+                                GalleryItemType.File(
+                                    FileMessageType(
+                                        filename = "doc2.pdf",
+                                        caption = null,
+                                        formattedCaption = null,
+                                        source = aMediaSource(),
+                                        info = FileInfo(
+                                            mimetype = null,
+                                            size = null,
+                                            thumbnailInfo = null,
+                                            thumbnailSource = null,
+                                        ),
+                                    )
+                                ),
+                            ),
+                        )
+                    ),
+                    textContent = "",
+                ).metadata(hideImage = false)
+            }
+        }.test {
+            assertThat(awaitItem()).isEqualTo(
+                InReplyToMetadata.Thumbnail(
+                    attachmentThumbnailInfo = AttachmentThumbnailInfo(
+                        thumbnailSource = null,
+                        textContent = "2 attachments…",
+                        type = AttachmentThumbnailType.File,
+                        blurHash = null,
+                    )
+                )
+            )
+        }
+    }
+
+    @Test
+    fun `a gallery message with caption shows caption instead of count`() = runTest {
+        moleculeFlow(RecompositionMode.Immediate) {
+            withConfigurationAndContext {
+                anInReplyToDetailsReady(
+                    eventContent = aMessageContent(
+                        messageType = GalleryMessageType(
+                            body = "My vacation photos",
+                            formatted = null,
+                            items = listOf(
+                                GalleryItemType.Image(
+                                    ImageMessageType(
+                                        filename = "image1.jpg",
+                                        caption = null,
+                                        formattedCaption = null,
+                                        source = aMediaSource(),
+                                        info = anImageInfo(),
+                                    )
+                                ),
+                                GalleryItemType.Image(
+                                    ImageMessageType(
+                                        filename = "image2.jpg",
+                                        caption = null,
+                                        formattedCaption = null,
+                                        source = aMediaSource(),
+                                        info = anImageInfo(),
+                                    )
+                                ),
+                            ),
+                        )
+                    ),
+                    textContent = "My vacation photos",
+                ).metadata(hideImage = false)
+            }
+        }.test {
+            assertThat(awaitItem()).isEqualTo(
+                InReplyToMetadata.Thumbnail(
+                    attachmentThumbnailInfo = AttachmentThumbnailInfo(
+                        thumbnailSource = aMediaSource(),
+                        textContent = "My vacation photos",
+                        type = AttachmentThumbnailType.Image,
+                        blurHash = A_BLUR_HASH,
+                    )
+                )
+            )
+        }
+    }
+
+    @Test
+    fun `a gallery message with attachment items and caption shows caption instead of count`() = runTest {
+        moleculeFlow(RecompositionMode.Immediate) {
+            withConfigurationAndContext {
+                anInReplyToDetailsReady(
+                    eventContent = aMessageContent(
+                        messageType = GalleryMessageType(
+                            body = "My documents",
+                            formatted = null,
+                            items = listOf(
+                                GalleryItemType.File(
+                                    FileMessageType(
+                                        filename = "doc1.pdf",
+                                        caption = null,
+                                        formattedCaption = null,
+                                        source = aMediaSource(),
+                                        info = FileInfo(
+                                            mimetype = null,
+                                            size = null,
+                                            thumbnailInfo = null,
+                                            thumbnailSource = null,
+                                        ),
+                                    )
+                                ),
+                                GalleryItemType.File(
+                                    FileMessageType(
+                                        filename = "doc2.pdf",
+                                        caption = null,
+                                        formattedCaption = null,
+                                        source = aMediaSource(),
+                                        info = FileInfo(
+                                            mimetype = null,
+                                            size = null,
+                                            thumbnailInfo = null,
+                                            thumbnailSource = null,
+                                        ),
+                                    )
+                                ),
+                            ),
+                        )
+                    ),
+                    textContent = "My documents",
+                ).metadata(hideImage = false)
+            }
+        }.test {
+            assertThat(awaitItem()).isEqualTo(
+                InReplyToMetadata.Thumbnail(
+                    attachmentThumbnailInfo = AttachmentThumbnailInfo(
+                        thumbnailSource = null,
+                        textContent = "My documents",
+                        type = AttachmentThumbnailType.File,
+                        blurHash = null,
+                    )
+                )
+            )
         }
     }
 
@@ -416,18 +604,16 @@ class InReplyToMetadataKtTest {
                 eventContent = aPollContent()
             ).metadata(hideImage = false)
         }.test {
-            awaitItem().let {
-                assertThat(it).isEqualTo(
-                    InReplyToMetadata.Thumbnail(
-                        attachmentThumbnailInfo = AttachmentThumbnailInfo(
-                            thumbnailSource = null,
-                            textContent = "Do you like polls?",
-                            type = AttachmentThumbnailType.Poll,
-                            blurHash = null,
-                        )
+            assertThat(awaitItem()).isEqualTo(
+                InReplyToMetadata.Thumbnail(
+                    attachmentThumbnailInfo = AttachmentThumbnailInfo(
+                        thumbnailSource = null,
+                        textContent = "Do you like polls?",
+                        type = AttachmentThumbnailType.Poll,
+                        blurHash = null,
                     )
                 )
-            }
+            )
         }
     }
 
@@ -435,12 +621,10 @@ class InReplyToMetadataKtTest {
     fun `redacted content`() = runTest {
         moleculeFlow(RecompositionMode.Immediate) {
             anInReplyToDetailsReady(
-                eventContent = RedactedContent
+                eventContent = RedactedContent(threadInfo = null)
             ).metadata(hideImage = false)
         }.test {
-            awaitItem().let {
-                assertThat(it).isEqualTo(InReplyToMetadata.Redacted)
-            }
+            assertThat(awaitItem()).isEqualTo(InReplyToMetadata.Redacted)
         }
     }
 
@@ -454,9 +638,7 @@ class InReplyToMetadataKtTest {
                 ),
             ).metadata(hideImage = false)
         }.test {
-            awaitItem().let {
-                assertThat(it).isEqualTo(InReplyToMetadata.UnableToDecrypt)
-            }
+            assertThat(awaitItem()).isEqualTo(InReplyToMetadata.UnableToDecrypt)
         }
     }
 
@@ -467,9 +649,7 @@ class InReplyToMetadataKtTest {
                 eventContent = FailedToParseMessageLikeContent("", "")
             ).metadata(hideImage = false)
         }.test {
-            awaitItem().let {
-                assertThat(it).isNull()
-            }
+            assertThat(awaitItem()).isNull()
         }
     }
 
@@ -480,9 +660,7 @@ class InReplyToMetadataKtTest {
                 eventContent = FailedToParseStateContent("", "", "")
             ).metadata(hideImage = false)
         }.test {
-            awaitItem().let {
-                assertThat(it).isNull()
-            }
+            assertThat(awaitItem()).isNull()
         }
     }
 
@@ -493,9 +671,7 @@ class InReplyToMetadataKtTest {
                 eventContent = ProfileChangeContent("", "", "", "")
             ).metadata(hideImage = false)
         }.test {
-            awaitItem().let {
-                assertThat(it).isNull()
-            }
+            assertThat(awaitItem()).isNull()
         }
     }
 
@@ -506,9 +682,7 @@ class InReplyToMetadataKtTest {
                 eventContent = aRoomMembershipContent(userId = A_USER_ID)
             ).metadata(hideImage = false)
         }.test {
-            awaitItem().let {
-                assertThat(it).isNull()
-            }
+            assertThat(awaitItem()).isNull()
         }
     }
 
@@ -519,9 +693,7 @@ class InReplyToMetadataKtTest {
                 eventContent = StateContent("", OtherState.RoomJoinRules(null))
             ).metadata(hideImage = false)
         }.test {
-            awaitItem().let {
-                assertThat(it).isNull()
-            }
+            assertThat(awaitItem()).isNull()
         }
     }
 
@@ -532,9 +704,7 @@ class InReplyToMetadataKtTest {
                 eventContent = UnknownContent
             ).metadata(hideImage = false)
         }.test {
-            awaitItem().let {
-                assertThat(it).isNull()
-            }
+            assertThat(awaitItem()).isNull()
         }
     }
 
@@ -545,9 +715,7 @@ class InReplyToMetadataKtTest {
                 eventContent = null
             ).metadata(hideImage = false)
         }.test {
-            awaitItem().let {
-                assertThat(it).isNull()
-            }
+            assertThat(awaitItem()).isNull()
         }
     }
 }

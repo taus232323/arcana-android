@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="screen_room_timeline_legacy_call">"Unsupported call. Ask if the caller can use the new Arcana app."</string>
+  <string name="screen_advanced_settings_element_call_base_url">"Custom Arcana base URL"</string>
+  <string name="screen_advanced_settings_element_call_base_url_description">"Set a custom base URL for Arcana."</string>
+</resources>

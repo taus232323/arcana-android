@@ -8,7 +8,7 @@
 package io.element.android.features.login.impl.screens.nativeregistration
 
 import android.os.Parcelable
-import io.element.android.features.login.impl.accountprovider.AccountProvider
+import io.element.android.libraries.matrix.api.accountprovider.AccountProvider
 import io.element.android.features.login.impl.nativeauth.PendingRegistration
 import io.element.android.libraries.architecture.AsyncData
 import io.element.android.libraries.matrix.api.core.SessionId

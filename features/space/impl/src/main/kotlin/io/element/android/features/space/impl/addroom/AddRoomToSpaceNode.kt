@@ -26,7 +26,7 @@ import io.element.android.libraries.architecture.callback
 class AddRoomToSpaceNode(
     @Assisted buildContext: BuildContext,
     @Assisted plugins: List<Plugin>,
-    private val presenter: AddRoomToSpacePresenter,
+    presenter: AddRoomToSpacePresenter,
 ) : Node(buildContext, plugins = plugins) {
     interface Callback : Plugin {
         fun onFinish()
@@ -41,7 +41,7 @@ class AddRoomToSpaceNode(
         AddRoomToSpaceView(
             state = state,
             onBackClick = callback::onFinish,
-            onRoomsAdded = callback::onFinish,
+            onAddRoom = callback::onFinish,
             modifier = modifier
         )
     }

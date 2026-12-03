@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -26,6 +27,7 @@ import io.element.android.compound.tokens.generated.CompoundIcons
 import io.element.android.features.messages.impl.R
 import io.element.android.libraries.designsystem.preview.ElementPreview
 import io.element.android.libraries.designsystem.preview.PreviewsDayNight
+import io.element.android.libraries.designsystem.preview.USER_NAME_ALICE
 import io.element.android.libraries.designsystem.theme.components.Icon
 import io.element.android.libraries.designsystem.theme.components.Text
 import io.element.android.libraries.matrix.api.core.UserId
@@ -33,7 +35,6 @@ import io.element.android.libraries.matrix.api.timeline.item.event.MessageShield
 import io.element.android.libraries.matrix.api.timeline.item.event.ProfileDetails
 import io.element.android.libraries.matrix.api.timeline.item.event.getDisplayName
 import io.element.android.libraries.matrix.api.timeline.item.event.isCritical
-import io.element.android.libraries.ui.strings.CommonStrings
 
 @Composable
 internal fun MessageShieldView(
@@ -92,17 +93,18 @@ private fun MessageShieldData.toTextColor(): Color {
 }
 
 @Composable
+@ReadOnlyComposable
 internal fun MessageShieldData.toText(): String {
     if (shield is MessageShield.AuthenticityNotGuaranteed && forwarder != null) {
-        var displayName = forwarderProfile?.getDisplayName()
+        val displayName = forwarderProfile?.getDisplayName()
         return if (displayName == null) {
             stringResource(
-                CommonStrings.crypto_event_key_forwarded_unknown_profile_dialog_content,
+                R.string.crypto_event_key_forwarded_unknown_profile_dialog_content,
                 forwarder.toString(),
             )
         } else {
             stringResource(
-                CommonStrings.crypto_event_key_forwarded_known_profile_dialog_content,
+                R.string.crypto_event_key_forwarded_known_profile_dialog_content,
                 displayName,
                 forwarder.toString(),
             )
@@ -162,9 +164,10 @@ internal fun MessageShieldViewPreview() {
                     MessageShield.AuthenticityNotGuaranteed(false),
                     forwarder = UserId("@alice:example.com"),
                     forwarderProfile = ProfileDetails.Ready(
-                        displayName = "Alice",
+                        displayName = USER_NAME_ALICE,
                         displayNameAmbiguous = false,
                         avatarUrl = null,
+                        displayedStatus = null,
                     ),
                 )
             )

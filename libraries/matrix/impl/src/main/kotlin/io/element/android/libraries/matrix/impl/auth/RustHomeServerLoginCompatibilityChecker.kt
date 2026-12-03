@@ -10,32 +10,31 @@ package io.element.android.libraries.matrix.impl.auth
 
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
-import io.element.android.appconfig.AuthenticationConfig
+import io.element.android.libraries.core.coroutine.CoroutineDispatchers
 import io.element.android.libraries.core.extensions.runCatchingExceptions
 import io.element.android.libraries.matrix.api.auth.HomeServerLoginCompatibilityChecker
 import io.element.android.libraries.matrix.impl.ClientBuilderProvider
-import io.element.android.libraries.matrix.impl.certificates.UserCertificatesProvider
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 
 @ContributesBinding(AppScope::class)
 class RustHomeServerLoginCompatibilityChecker(
     private val clientBuilderProvider: ClientBuilderProvider,
-    private val userCertificatesProvider: UserCertificatesProvider,
-    ) : HomeServerLoginCompatibilityChecker {
-    override suspend fun check(url: String): Result<Boolean> = runCatchingExceptions {
-        clientBuilderProvider.provide()
-            .inMemoryStore()
-            .serverNameOrHomeserverUrl(url)
-            .addRootCertificates(userCertificatesProvider.provides())
-            .build()
-            .use {
-                it.homeserverLoginDetails()
-            }
-            .use {
-                Timber.d("Homeserver $url | OIDC: ${it.supportsOidcLogin()} | Password: ${it.supportsPasswordLogin()} | SSO: ${it.supportsSsoLogin()}")
-                it.supportsOidcLogin() ||
-                    it.supportsPasswordLogin() ||
-                    url == AuthenticationConfig.DEFAULT_ACCOUNT_PROVIDER_URL
-            }
+    private val coroutineDispatchers: CoroutineDispatchers,
+) : HomeServerLoginCompatibilityChecker {
+    override suspend fun check(url: String): Result<Boolean> = withContext(coroutineDispatchers.io) {
+        runCatchingExceptions {
+            clientBuilderProvider.provide()
+                .inMemoryStore()
+                .serverNameOrHomeserverUrl(url)
+                .build()
+                .use {
+                    it.homeserverLoginDetails()
+                }
+                .use {
+                    Timber.d("Homeserver $url | OAuth: ${it.supportsOauthLogin()} | Password: ${it.supportsPasswordLogin()} | SSO: ${it.supportsSsoLogin()}")
+                    it.supportsOauthLogin() || it.supportsPasswordLogin()
+                }
+        }
     }
 }

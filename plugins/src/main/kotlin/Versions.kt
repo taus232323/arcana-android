@@ -64,19 +64,19 @@ object Versions {
      * Compile SDK version. Must be updated when a new Android version is released.
      * When updating COMPILE_SDK, please also update BUILD_TOOLS_VERSION.
      */
-    const val COMPILE_SDK = 36
+    const val COMPILE_SDK = 37
 
     /**
      * Build tools version. Must be kept in sync with COMPILE_SDK.
      * The value is used by the release script.
      */
     @Suppress("unused")
-    private const val BUILD_TOOLS_VERSION = "36.0.0"
+    private const val BUILD_TOOLS_VERSION = "37.0.0"
 
     /**
      * Target SDK version. Should be kept up to date with COMPILE_SDK.
      */
-    const val TARGET_SDK = 36
+    const val TARGET_SDK = 37
 
     /**
      * Minimum SDK version for FOSS builds.
@@ -91,7 +91,7 @@ object Versions {
     /**
      * minSdkVersion that will be set in the Android Manifest.
      */
-    val minSdk = if (isEnterpriseBuild) MIN_SDK_ENTERPRISE else MIN_SDK_FOSS
+    fun minSdk(isEnterpriseBuild: Boolean) = if (isEnterpriseBuild) MIN_SDK_ENTERPRISE else MIN_SDK_FOSS
 
     /**
      * Java version used for compilation.

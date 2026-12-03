@@ -161,8 +161,7 @@ class FakeBaseRoom(
         return markAsReadResult(receiptType)
     }
 
-    var setUnreadFlagCalls = mutableListOf<Boolean>()
-        private set
+    val setUnreadFlagCalls = mutableListOf<Boolean>()
 
     override suspend fun setUnreadFlag(isUnread: Boolean): Result<Unit> {
         setUnreadFlagCalls.add(isUnread)
@@ -186,17 +185,13 @@ class FakeBaseRoom(
         membersStateFlow.value = state
     }
 
-    override suspend fun clearEventCacheStorage(): Result<Unit> {
-        return Result.success(Unit)
-    }
-
     override suspend fun reportRoom(reason: String?) = reportRoomResult(reason)
 
     override suspend fun declineCall(notificationEventId: EventId): Result<Unit> {
         return Result.success(Unit)
     }
 
-    override suspend fun subscribeToCallDecline(notificationEventId: EventId): Flow<UserId> {
+    override fun subscribeToCallDecline(notificationEventId: EventId): Flow<UserId> {
         val flow = declineCallFlowMap.getOrPut(notificationEventId, { MutableSharedFlow() })
         return flow
     }
@@ -223,4 +218,6 @@ fun defaultRoomPowerLevelValues() = RoomPowerLevelsValues(
     roomAvatar = 50,
     roomTopic = 50,
     spaceChild = 50,
+    beacon = 0,
+    beaconInfo = 0,
 )

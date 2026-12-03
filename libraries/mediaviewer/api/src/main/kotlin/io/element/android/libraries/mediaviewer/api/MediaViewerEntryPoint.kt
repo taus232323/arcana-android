@@ -32,21 +32,36 @@ interface MediaViewerEntryPoint : FeatureEntryPoint {
     interface Callback : Plugin {
         fun onDone()
         fun viewInTimeline(eventId: EventId)
-        fun forwardEvent(eventId: EventId, fromPinnedEvents: Boolean)
+        fun forwardEvent(eventId: EventId)
     }
 
-    data class Params(
-        val mode: MediaViewerMode,
-        val eventId: EventId?,
-        val mediaInfo: MediaInfo,
-        val mediaSource: MediaSource,
-        val thumbnailSource: MediaSource?,
-        val canShowInfo: Boolean,
-    ) : NodeInputs
+    sealed interface Params : NodeInputs {
+        data class RoomMedia(
+            val mode: MediaViewerMode,
+            val eventId: EventId?,
+            val mediaInfo: MediaInfo,
+            val mediaSource: MediaSource,
+            val thumbnailSource: MediaSource?,
+            val blurHash: String?,
+        ) : Params
+
+        data class EventGallery(
+            val eventId: EventId?,
+            val galleryInfo: GalleryInfo,
+            val galleryItems: List<GalleryItemData>,
+        ) : Params
+
+        data class Avatar(
+            val avatarInfo: AvatarInfo,
+            val mediaSource: MediaSource,
+            val thumbnailSource: MediaSource?,
+            val blurHash: String?,
+        ) : Params
+    }
 
     sealed interface MediaViewerMode : Parcelable {
         @Parcelize
-        data object SingleMedia : MediaViewerMode
+        data object EventGallery : MediaViewerMode
 
         @Parcelize
         data class TimelineImagesAndVideos(val timelineMode: Timeline.Mode) : MediaViewerMode

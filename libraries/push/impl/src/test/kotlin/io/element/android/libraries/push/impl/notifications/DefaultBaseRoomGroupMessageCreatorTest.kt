@@ -19,10 +19,10 @@ import io.element.android.libraries.matrix.api.media.MediaSource
 import io.element.android.libraries.matrix.test.A_ROOM_ID
 import io.element.android.libraries.matrix.test.A_TIMESTAMP
 import io.element.android.libraries.matrix.ui.components.aMatrixUser
-import io.element.android.libraries.matrix.ui.media.AVATAR_THUMBNAIL_SIZE_IN_PIXEL
-import io.element.android.libraries.matrix.ui.media.MediaRequestData
-import io.element.android.libraries.matrix.ui.media.test.FakeImageLoader
-import io.element.android.libraries.matrix.ui.media.test.FakeInitialsAvatarBitmapGenerator
+import io.element.android.libraries.matrixmedia.api.AVATAR_THUMBNAIL_SIZE_IN_PIXEL
+import io.element.android.libraries.matrixmedia.api.MediaRequestData
+import io.element.android.libraries.matrixmedia.test.FakeImageLoader
+import io.element.android.libraries.matrixmedia.test.FakeInitialsAvatarBitmapGenerator
 import io.element.android.libraries.push.impl.notifications.factories.MARK_AS_READ_ACTION_TITLE
 import io.element.android.libraries.push.impl.notifications.factories.QUICK_REPLY_ACTION_TITLE
 import io.element.android.libraries.push.impl.notifications.factories.aNotificationAccountParams
@@ -31,18 +31,16 @@ import io.element.android.libraries.push.impl.notifications.fixtures.aNotifiable
 import io.element.android.services.toolbox.api.sdk.BuildVersionSdkIntProvider
 import io.element.android.services.toolbox.impl.strings.AndroidStringProvider
 import io.element.android.services.toolbox.test.sdk.FakeBuildVersionSdkIntProvider
+import io.element.android.tests.testutils.robolectric.RobolectricTest
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
 private const val A_ROOM_AVATAR = "mxc://roomAvatar"
 private const val A_USER_AVATAR_1 = "mxc://userAvatar1"
 private const val A_USER_AVATAR_2 = "mxc://userAvatar2"
 
-@RunWith(RobolectricTestRunner::class)
-class DefaultBaseRoomGroupMessageCreatorTest {
+class DefaultBaseRoomGroupMessageCreatorTest : RobolectricTest() {
     @Test
     fun `test createRoomMessage with one Event`() = runTest {
         val sut = createRoomGroupMessageCreator()
@@ -64,6 +62,49 @@ class DefaultBaseRoomGroupMessageCreatorTest {
         assertThat(result.priority).isEqualTo(NotificationCompat.PRIORITY_LOW)
         assertThat(result.`when`).isEqualTo(A_TIMESTAMP)
         assertThat(fakeImageLoader.getExecutedRequestsData()).isEmpty()
+    }
+
+    @Test
+    fun `test createRoomMessage for a room joined by another account shows the account info`() = runTest {
+        val matrixUser = aMatrixUser()
+        val sut = createRoomGroupMessageCreator(
+            roomSharedWithOtherAccountChecker = FakeRoomSharedWithOtherAccountChecker(
+                isJoinedByOtherAccountResult = { sessionId, roomId ->
+                    assertThat(sessionId).isEqualTo(matrixUser.userId)
+                    assertThat(roomId).isEqualTo(A_ROOM_ID)
+                    true
+                },
+            ),
+        )
+        val result = sut.createRoomMessage(
+            notificationAccountParams = aNotificationAccountParams(user = matrixUser, showSessionId = true),
+            events = listOf(aNotifiableMessageEvent(timestamp = A_TIMESTAMP)),
+            roomId = A_ROOM_ID,
+            imageLoader = FakeImageLoader(),
+            existingNotification = null,
+            threadId = null,
+        )
+        assertThat(result.extras.getCharSequence(NotificationCompat.EXTRA_SUB_TEXT)?.toString()).isEqualTo(matrixUser.userId.value)
+        assertThat(NotificationCompat.getShortcutId(result)).isNull()
+    }
+
+    @Test
+    fun `test createRoomMessage for a room not joined by another account does not show the account info`() = runTest {
+        val sut = createRoomGroupMessageCreator(
+            roomSharedWithOtherAccountChecker = FakeRoomSharedWithOtherAccountChecker(
+                isJoinedByOtherAccountResult = { _, _ -> false },
+            ),
+        )
+        val result = sut.createRoomMessage(
+            notificationAccountParams = aNotificationAccountParams(showSessionId = true),
+            events = listOf(aNotifiableMessageEvent(timestamp = A_TIMESTAMP)),
+            roomId = A_ROOM_ID,
+            imageLoader = FakeImageLoader(),
+            existingNotification = null,
+            threadId = null,
+        )
+        assertThat(result.extras.getCharSequence(NotificationCompat.EXTRA_SUB_TEXT)).isNull()
+        assertThat(NotificationCompat.getShortcutId(result)).isNotNull()
     }
 
     @Test
@@ -211,6 +252,50 @@ class DefaultBaseRoomGroupMessageCreatorTest {
     }
 
     @Test
+    fun `test createRoomMessage when user cannot send message in the room`() = runTest {
+        val sut = createRoomGroupMessageCreator()
+        val fakeImageLoader = FakeImageLoader()
+        val result = sut.createRoomMessage(
+            notificationAccountParams = aNotificationAccountParams(),
+            events = listOf(
+                aNotifiableMessageEvent(timestamp = A_TIMESTAMP, canSendMessage = false),
+            ),
+            roomId = A_ROOM_ID,
+            imageLoader = fakeImageLoader,
+            existingNotification = null,
+            threadId = null,
+        )
+        val actionTitles = result.actions?.map { it.title }
+        assertThat(actionTitles).isEqualTo(
+            listOfNotNull(
+                MARK_AS_READ_ACTION_TITLE.takeIf { NotificationConfig.SHOW_MARK_AS_READ_ACTION }
+            )
+        )
+    }
+
+    @Test
+    fun `test createRoomMessage uses the latest event to know if the user can send message in the room`() = runTest {
+        val sut = createRoomGroupMessageCreator()
+        val result = sut.createRoomMessage(
+            notificationAccountParams = aNotificationAccountParams(),
+            events = listOf(
+                aNotifiableMessageEvent(timestamp = A_TIMESTAMP, canSendMessage = true),
+                aNotifiableMessageEvent(timestamp = A_TIMESTAMP + 10, canSendMessage = false),
+            ),
+            roomId = A_ROOM_ID,
+            imageLoader = FakeImageLoader(),
+            existingNotification = null,
+            threadId = null,
+        )
+        val actionTitles = result.actions?.map { it.title }
+        assertThat(actionTitles).isEqualTo(
+            listOfNotNull(
+                MARK_AS_READ_ACTION_TITLE.takeIf { NotificationConfig.SHOW_MARK_AS_READ_ACTION }
+            )
+        )
+    }
+
+    @Test
     fun `test createRoomMessage for DM`() = runTest {
         val sut = createRoomGroupMessageCreator()
         val fakeImageLoader = FakeImageLoader()
@@ -235,6 +320,7 @@ class DefaultBaseRoomGroupMessageCreatorTest {
 fun createRoomGroupMessageCreator(
     sdkIntProvider: BuildVersionSdkIntProvider = FakeBuildVersionSdkIntProvider(Build.VERSION_CODES.O),
     enterpriseService: EnterpriseService = FakeEnterpriseService(),
+    roomSharedWithOtherAccountChecker: RoomSharedWithOtherAccountChecker = FakeRoomSharedWithOtherAccountChecker(),
 ): RoomGroupMessageCreator {
     val context = RuntimeEnvironment.getApplication() as Context
     val bitmapLoader = DefaultNotificationBitmapLoader(
@@ -248,6 +334,7 @@ fun createRoomGroupMessageCreator(
             enterpriseService = enterpriseService,
         ),
         bitmapLoader = bitmapLoader,
-        stringProvider = AndroidStringProvider(context.resources)
+        stringProvider = AndroidStringProvider(context.resources),
+        roomSharedWithOtherAccountChecker = roomSharedWithOtherAccountChecker,
     )
 }

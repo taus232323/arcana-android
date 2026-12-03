@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import dev.zacsweers.metro.Inject
+import io.element.android.appconfig.AuthenticationConfig
 import io.element.android.features.login.impl.accountprovider.AccountProviderDataSource
 import io.element.android.features.login.impl.nativeauth.NativeAuthException
 import io.element.android.features.login.impl.nativeauth.MatrixNativeAuthService
@@ -124,7 +125,7 @@ class NativeRegistrationPresenter(
                                 }
                             } else {
                                 localCoroutineScope.startRegistrationEmail(
-                                    homeserverUrl = accountProvider.url,
+                                    homeserverUrl = AuthenticationConfig.DEFAULT_HOMESERVER_URL,
                                     formState = formState,
                                     pendingRegistration = pendingRegistration,
                                     registerAction = registerAction,

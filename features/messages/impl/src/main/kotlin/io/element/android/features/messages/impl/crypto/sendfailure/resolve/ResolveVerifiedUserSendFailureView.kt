@@ -14,9 +14,11 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import io.element.android.features.messages.impl.R
 import io.element.android.features.messages.impl.crypto.sendfailure.VerifiedUserSendFailure
 import io.element.android.libraries.designsystem.atomic.molecules.ButtonColumnMolecule
 import io.element.android.libraries.designsystem.atomic.molecules.IconTitleSubtitleMolecule
@@ -43,7 +46,10 @@ fun ResolveVerifiedUserSendFailureView(
     state: ResolveVerifiedUserSendFailureState,
     modifier: Modifier = Modifier,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+    )
     var showSheet by remember { mutableStateOf(false) }
 
     fun dismiss() {
@@ -75,6 +81,7 @@ fun ResolveVerifiedUserSendFailureView(
                     .navigationBarsPadding(),
                 sheetState = sheetState,
                 onDismissRequest = ::dismiss,
+                scrollable = true,
             ) {
                 IconTitleSubtitleMolecule(
                     modifier = Modifier.padding(24.dp),
@@ -109,15 +116,16 @@ fun ResolveVerifiedUserSendFailureView(
 }
 
 @Composable
+@ReadOnlyComposable
 private fun VerifiedUserSendFailure.title(): String {
     return when (this) {
         is VerifiedUserSendFailure.UnsignedDevice.FromOther -> stringResource(
-            id = CommonStrings.screen_resolve_send_failure_unsigned_device_title,
+            id = R.string.screen_resolve_send_failure_unsigned_device_title,
             userDisplayName
         )
-        VerifiedUserSendFailure.UnsignedDevice.FromYou -> stringResource(id = CommonStrings.screen_resolve_send_failure_you_unsigned_device_title)
+        VerifiedUserSendFailure.UnsignedDevice.FromYou -> stringResource(id = R.string.screen_resolve_send_failure_you_unsigned_device_title)
         is VerifiedUserSendFailure.ChangedIdentity -> stringResource(
-            id = CommonStrings.screen_resolve_send_failure_changed_identity_title,
+            id = R.string.screen_resolve_send_failure_changed_identity_title,
             userDisplayName
         )
         VerifiedUserSendFailure.None -> ""
@@ -125,16 +133,17 @@ private fun VerifiedUserSendFailure.title(): String {
 }
 
 @Composable
+@ReadOnlyComposable
 private fun VerifiedUserSendFailure.subtitle(): String {
     return when (this) {
         is VerifiedUserSendFailure.UnsignedDevice.FromOther -> stringResource(
-            id = CommonStrings.screen_resolve_send_failure_unsigned_device_subtitle,
+            id = R.string.screen_resolve_send_failure_unsigned_device_subtitle,
             userDisplayName,
             userDisplayName,
         )
-        VerifiedUserSendFailure.UnsignedDevice.FromYou -> stringResource(id = CommonStrings.screen_resolve_send_failure_you_unsigned_device_subtitle)
+        VerifiedUserSendFailure.UnsignedDevice.FromYou -> stringResource(id = R.string.screen_resolve_send_failure_you_unsigned_device_subtitle)
         is VerifiedUserSendFailure.ChangedIdentity -> stringResource(
-            id = CommonStrings.screen_resolve_send_failure_changed_identity_subtitle,
+            id = R.string.screen_resolve_send_failure_changed_identity_subtitle,
             userDisplayName
         )
         VerifiedUserSendFailure.None -> ""
@@ -142,10 +151,11 @@ private fun VerifiedUserSendFailure.subtitle(): String {
 }
 
 @Composable
+@ReadOnlyComposable
 private fun VerifiedUserSendFailure.resolveAction(): String {
     return when (this) {
-        is VerifiedUserSendFailure.UnsignedDevice -> stringResource(id = CommonStrings.screen_resolve_send_failure_unsigned_device_primary_button_title)
-        is VerifiedUserSendFailure.ChangedIdentity -> stringResource(id = CommonStrings.screen_resolve_send_failure_changed_identity_primary_button_title)
+        is VerifiedUserSendFailure.UnsignedDevice -> stringResource(id = R.string.screen_resolve_send_failure_unsigned_device_primary_button_title)
+        is VerifiedUserSendFailure.ChangedIdentity -> stringResource(id = R.string.screen_resolve_send_failure_changed_identity_primary_button_title)
         VerifiedUserSendFailure.None -> ""
     }
 }
@@ -153,7 +163,7 @@ private fun VerifiedUserSendFailure.resolveAction(): String {
 @PreviewsDayNight
 @Composable
 internal fun ResolveVerifiedUserSendFailureViewPreview(
-    @PreviewParameter(ResolveVerifiedUserSendFailureStateProvider::class) state: ResolveVerifiedUserSendFailureState
+    @PreviewParameter(ResolveVerifiedUserSendFailureStatePreviewParam::class) state: ResolveVerifiedUserSendFailureState
 ) = ElementPreview {
     ResolveVerifiedUserSendFailureView(state)
 }

@@ -8,12 +8,13 @@
 package io.element.android.features.login.impl.screens.passwordreset
 
 import com.google.common.truth.Truth.assertThat
-import io.element.android.features.enterprise.test.FakeEnterpriseService
 import io.element.android.features.login.impl.accountprovider.AccountProviderDataSource
+import io.element.android.features.login.impl.accountprovider.anAccountProviderDataSource
 import io.element.android.features.login.impl.nativeauth.FakeMatrixNativeAuthService
 import io.element.android.features.login.impl.nativeauth.PasswordResetResult
 import io.element.android.libraries.architecture.AsyncData
 import io.element.android.tests.testutils.WarmUpRule
+import io.element.android.tests.testutils.consumeItemsUntilPredicate
 import io.element.android.tests.testutils.test
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
@@ -52,7 +53,7 @@ class PasswordResetPresenterTest {
             emailState.eventSink.invoke(PasswordResetEvents.Submit)
             val loadingState = awaitItem()
             assertThat(loadingState.resetAction).isInstanceOf(AsyncData.Loading::class.java)
-            val codeState = awaitItem()
+            val codeState = consumeItemsUntilPredicate { it.step == PasswordResetStep.Code && it.resetAction == AsyncData.Uninitialized }.last()
             assertThat(codeState.step).isEqualTo(PasswordResetStep.Code)
             assertThat(codeState.pendingPasswordReset).isNotNull()
             assertThat(codeState.formState.verificationCode).isEmpty()
@@ -78,17 +79,13 @@ class PasswordResetPresenterTest {
             initialState.eventSink.invoke(PasswordResetEvents.SetEmail("alice@example.com"))
             awaitItem()
             initialState.eventSink.invoke(PasswordResetEvents.Submit)
-            awaitItem()
-            awaitItem()
+            val codeState = consumeItemsUntilPredicate { it.step == PasswordResetStep.Code && it.resetAction == AsyncData.Uninitialized }.last()
             assertThat(startCalls).isEqualTo(1)
 
-            val codeState = awaitItem()
             codeState.eventSink.invoke(PasswordResetEvents.GoBack)
             val emailState = awaitItem()
             emailState.eventSink.invoke(PasswordResetEvents.Submit)
-            awaitItem()
-            awaitItem()
-            val retriedCodeState = awaitItem()
+            val retriedCodeState = consumeItemsUntilPredicate { it.step == PasswordResetStep.Code && it.resetAction == AsyncData.Uninitialized }.last()
             assertThat(retriedCodeState.step).isEqualTo(PasswordResetStep.Code)
             assertThat(startCalls).isEqualTo(2)
         }
@@ -114,14 +111,14 @@ class PasswordResetPresenterTest {
             awaitItem()
             initialState.eventSink.invoke(PasswordResetEvents.Submit)
             awaitItem()
-            val codeState = awaitItem()
+            val codeState = consumeItemsUntilPredicate { it.step == PasswordResetStep.Code && it.resetAction == AsyncData.Uninitialized }.last()
             codeState.eventSink.invoke(PasswordResetEvents.SetVerificationCode("123456"))
-            val verificationState = awaitItem()
+            val verificationState = consumeItemsUntilPredicate { it.formState.verificationCode == "123456" }.last()
             assertThat(verificationState.formState.verificationCode).isEqualTo("123456")
             verificationState.eventSink.invoke(PasswordResetEvents.Submit)
             val loadingState = awaitItem()
             assertThat(loadingState.resetAction).isInstanceOf(AsyncData.Loading::class.java)
-            val credentialsState = awaitItem()
+            val credentialsState = consumeItemsUntilPredicate { it.step == PasswordResetStep.Credentials && it.resetAction == AsyncData.Uninitialized }.last()
             assertThat(credentialsState.step).isEqualTo(PasswordResetStep.Credentials)
             assertThat(credentialsState.pendingPasswordReset).isNotNull()
         }
@@ -150,12 +147,12 @@ class PasswordResetPresenterTest {
             awaitItem()
             initialState.eventSink.invoke(PasswordResetEvents.Submit)
             awaitItem()
-            val codeState = awaitItem()
+            val codeState = consumeItemsUntilPredicate { it.step == PasswordResetStep.Code && it.resetAction == AsyncData.Uninitialized }.last()
             codeState.eventSink.invoke(PasswordResetEvents.SetVerificationCode("123456"))
             awaitItem()
             codeState.eventSink.invoke(PasswordResetEvents.Submit)
             awaitItem()
-            val credentialsState = awaitItem()
+            val credentialsState = consumeItemsUntilPredicate { it.step == PasswordResetStep.Credentials && it.resetAction == AsyncData.Uninitialized }.last()
             credentialsState.eventSink.invoke(PasswordResetEvents.SetNewPassword("password123"))
             val passwordState = awaitItem()
             passwordState.eventSink.invoke(PasswordResetEvents.SetConfirmPassword("password123"))
@@ -163,7 +160,7 @@ class PasswordResetPresenterTest {
             confirmedState.eventSink.invoke(PasswordResetEvents.Submit)
             val loadingState = awaitItem()
             assertThat(loadingState.resetAction).isInstanceOf(AsyncData.Loading::class.java)
-            val successState = awaitItem()
+            val successState = consumeItemsUntilPredicate { it.resetAction is AsyncData.Success }.last()
             assertThat(successState.resetAction).isEqualTo(AsyncData.Success(Unit))
             assertThat(successState.pendingPasswordReset).isNull()
         }
@@ -189,14 +186,14 @@ class PasswordResetPresenterTest {
             awaitItem()
             initialState.eventSink.invoke(PasswordResetEvents.Submit)
             awaitItem()
-            val codeState = awaitItem()
+            val codeState = consumeItemsUntilPredicate { it.step == PasswordResetStep.Code && it.resetAction == AsyncData.Uninitialized }.last()
             codeState.eventSink.invoke(PasswordResetEvents.SetVerificationCode("123456"))
             awaitItem()
             codeState.eventSink.invoke(PasswordResetEvents.Submit)
             awaitItem()
-            val credentialsState = awaitItem()
+            val credentialsState = consumeItemsUntilPredicate { it.step == PasswordResetStep.Credentials && it.resetAction == AsyncData.Uninitialized }.last()
             credentialsState.eventSink.invoke(PasswordResetEvents.GoBack)
-            val backState = awaitItem()
+            val backState = consumeItemsUntilPredicate { it.step == PasswordResetStep.Code }.last()
             assertThat(backState.step).isEqualTo(PasswordResetStep.Code)
         }
     }
@@ -219,11 +216,11 @@ class PasswordResetPresenterTest {
             awaitItem()
             initialState.eventSink.invoke(PasswordResetEvents.Submit)
             awaitItem()
-            val codeState = awaitItem()
+            val codeState = consumeItemsUntilPredicate { it.step == PasswordResetStep.Code && it.resetAction == AsyncData.Uninitialized }.last()
             codeState.eventSink.invoke(PasswordResetEvents.ResendEmail)
             val loadingState = awaitItem()
             assertThat(loadingState.resetAction).isInstanceOf(AsyncData.Loading::class.java)
-            val refreshedState = awaitItem()
+            val refreshedState = consumeItemsUntilPredicate { it.pendingPasswordReset?.sendAttempt == 2 && it.resetAction == AsyncData.Uninitialized }.last()
             assertThat(refreshedState.pendingPasswordReset?.sendAttempt).isEqualTo(2)
             assertThat(refreshedState.resetAction).isEqualTo(AsyncData.Uninitialized)
         }
@@ -231,7 +228,7 @@ class PasswordResetPresenterTest {
 
     private fun createPasswordResetPresenter(
         nativeAuthService: FakeMatrixNativeAuthService = FakeMatrixNativeAuthService(),
-        accountProviderDataSource: AccountProviderDataSource = AccountProviderDataSource(FakeEnterpriseService()),
+        accountProviderDataSource: AccountProviderDataSource = anAccountProviderDataSource(),
     ): PasswordResetPresenter = PasswordResetPresenter(
         initialEmail = "",
         accountProviderDataSource = accountProviderDataSource,

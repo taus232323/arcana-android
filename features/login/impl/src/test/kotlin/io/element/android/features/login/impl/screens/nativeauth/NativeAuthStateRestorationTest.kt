@@ -18,13 +18,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertTextEquals
-import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
-import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.compose.ui.test.performSemanticsAction
+import io.element.android.tests.testutils.robolectric.RobolectricTest
 import io.element.android.features.login.impl.nativeauth.PendingEmailLogin
 import io.element.android.features.login.impl.nativeauth.PendingRegistration
 import io.element.android.features.login.impl.screens.loginpassword.LoginPasswordStep
@@ -33,10 +33,8 @@ import io.element.android.features.login.impl.screens.nativeregistration.NativeR
 import io.element.android.features.login.impl.screens.nativeregistration.aPendingRegistration
 import org.junit.Rule
 import org.junit.Test
-import org.junit.runner.RunWith
 
-@RunWith(AndroidJUnit4::class)
-class NativeAuthStateRestorationTest {
+class NativeAuthStateRestorationTest : RobolectricTest() {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
@@ -53,7 +51,7 @@ class NativeAuthStateRestorationTest {
         rule.onNodeWithTag(TAG_LOGIN_STEP).assertTextEquals(LoginPasswordStep.Credentials.name)
         rule.onNodeWithTag(TAG_LOGIN_PENDING).assertTextEquals("none")
 
-        rule.onNodeWithTag(TAG_PRIME).performClick()
+        rule.onNodeWithTag(TAG_PRIME).performSemanticsAction(SemanticsActions.OnClick)
 
         rule.onNodeWithTag(TAG_REGISTRATION_STEP).assertTextEquals(NativeRegistrationStep.Credentials.name)
         rule.onNodeWithTag(TAG_REGISTRATION_PENDING).assertTextEquals("alice@example.com")

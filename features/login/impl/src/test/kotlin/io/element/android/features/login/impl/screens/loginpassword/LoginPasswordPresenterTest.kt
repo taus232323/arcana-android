@@ -9,11 +9,11 @@
 package io.element.android.features.login.impl.screens.loginpassword
 
 import com.google.common.truth.Truth.assertThat
-import io.element.android.appconfig.AuthenticationConfig
-import io.element.android.features.enterprise.test.FakeEnterpriseService
 import io.element.android.features.login.impl.accountprovider.AccountProviderDataSource
+import io.element.android.features.login.impl.accountprovider.anAccountProviderDataSource
 import io.element.android.features.login.impl.nativeauth.EmailLoginResult
 import io.element.android.features.login.impl.nativeauth.FakeMatrixNativeAuthService
+import io.element.android.libraries.matrix.api.accountprovider.matrixOrgAccountProvider
 import io.element.android.libraries.architecture.AsyncData
 import io.element.android.libraries.matrix.api.core.SessionId
 import io.element.android.libraries.matrix.test.AN_EXCEPTION
@@ -23,6 +23,7 @@ import io.element.android.libraries.matrix.test.A_USER_NAME
 import io.element.android.libraries.matrix.test.A_USER_NAME_2
 import io.element.android.libraries.matrix.test.auth.FakeMatrixAuthenticationService
 import io.element.android.tests.testutils.WarmUpRule
+import io.element.android.tests.testutils.consumeItemsUntilPredicate
 import io.element.android.tests.testutils.test
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
@@ -36,7 +37,7 @@ class LoginPasswordPresenterTest {
     fun `present - initial state`() = runTest {
         createLoginPasswordPresenter().test {
             val initialState = awaitItem()
-            assertThat(initialState.accountProvider.url).isEqualTo(AuthenticationConfig.MATRIX_ORG_URL)
+            assertThat(initialState.accountProvider).isEqualTo(matrixOrgAccountProvider)
             assertThat(initialState.formState).isEqualTo(LoginFormState.Default)
             assertThat(initialState.loginAction).isEqualTo(AsyncData.Uninitialized)
             assertThat(initialState.pendingEmailLogin).isNull()
@@ -80,7 +81,7 @@ class LoginPasswordPresenterTest {
             loginAndPasswordState.eventSink.invoke(LoginPasswordEvents.Submit)
             val loadingState = awaitItem()
             assertThat(loadingState.loginAction).isInstanceOf(AsyncData.Loading::class.java)
-            val awaitingState = awaitItem()
+            val awaitingState = consumeItemsUntilPredicate { it.step == LoginPasswordStep.VerificationCode && it.loginAction == AsyncData.Uninitialized }.last()
             assertThat(awaitingState.pendingEmailLogin).isNotNull()
             assertThat(awaitingState.formState.password).isEmpty()
             assertThat(awaitingState.formState.verificationCode).isEmpty()
@@ -121,14 +122,14 @@ class LoginPasswordPresenterTest {
             val loginAndPasswordState = awaitItem()
             loginAndPasswordState.eventSink.invoke(LoginPasswordEvents.Submit)
             awaitItem()
-            val awaitingState = awaitItem()
+            val awaitingState = consumeItemsUntilPredicate { it.step == LoginPasswordStep.VerificationCode && it.loginAction == AsyncData.Uninitialized }.last()
             awaitingState.eventSink.invoke(LoginPasswordEvents.SetVerificationCode("123456"))
-            val codeState = awaitItem()
+            val codeState = consumeItemsUntilPredicate { it.formState.verificationCode == "123456" }.last()
             assertThat(codeState.formState.verificationCode).isEqualTo("123456")
             codeState.eventSink.invoke(LoginPasswordEvents.Submit)
             val loadingState = awaitItem()
             assertThat(loadingState.loginAction).isInstanceOf(AsyncData.Loading::class.java)
-            val loggedInState = awaitItem()
+            val loggedInState = consumeItemsUntilPredicate { it.loginAction is AsyncData.Success }.last()
             assertThat(loggedInState.loginAction).isEqualTo(AsyncData.Success(A_SESSION_ID))
             assertThat(loggedInState.pendingEmailLogin).isNull()
             assertThat(capturedBootstrapPassword).isEqualTo(A_PASSWORD)
@@ -157,11 +158,11 @@ class LoginPasswordPresenterTest {
             val loginAndPasswordState = awaitItem()
             loginAndPasswordState.eventSink.invoke(LoginPasswordEvents.Submit)
             awaitItem()
-            val awaitingState = awaitItem()
+            val awaitingState = consumeItemsUntilPredicate { it.step == LoginPasswordStep.VerificationCode && it.loginAction == AsyncData.Uninitialized }.last()
             awaitingState.eventSink.invoke(LoginPasswordEvents.ResendVerificationCode)
             val loadingState = awaitItem()
             assertThat(loadingState.loginAction).isInstanceOf(AsyncData.Loading::class.java)
-            val refreshedState = awaitItem()
+            val refreshedState = consumeItemsUntilPredicate { it.pendingEmailLogin?.sendAttempt == 2 && it.loginAction == AsyncData.Uninitialized }.last()
             assertThat(refreshedState.pendingEmailLogin?.sendAttempt).isEqualTo(2)
             assertThat(refreshedState.loginAction).isEqualTo(AsyncData.Uninitialized)
         }
@@ -186,9 +187,9 @@ class LoginPasswordPresenterTest {
             val loginAndPasswordState = awaitItem()
             loginAndPasswordState.eventSink.invoke(LoginPasswordEvents.Submit)
             awaitItem()
-            val awaitingState = awaitItem()
+            val awaitingState = consumeItemsUntilPredicate { it.step == LoginPasswordStep.VerificationCode && it.loginAction == AsyncData.Uninitialized }.last()
             awaitingState.eventSink.invoke(LoginPasswordEvents.GoBack)
-            val cancelledState = awaitItem()
+            val cancelledState = consumeItemsUntilPredicate { it.step == LoginPasswordStep.Credentials }.last()
             assertThat(cancelledState.pendingEmailLogin).isNotNull()
             assertThat(cancelledState.step).isEqualTo(LoginPasswordStep.Credentials)
         }
@@ -248,7 +249,7 @@ class LoginPasswordPresenterTest {
             importCreatedSessionLambda = { _, _ -> Result.success(A_SESSION_ID) }
         ),
         emailLoginService: FakeMatrixNativeAuthService = FakeMatrixNativeAuthService(),
-        accountProviderDataSource: AccountProviderDataSource = AccountProviderDataSource(FakeEnterpriseService()),
+        accountProviderDataSource: AccountProviderDataSource = anAccountProviderDataSource(),
     ): LoginPasswordPresenter = LoginPasswordPresenter(
         initialLogin = initialLogin,
         authenticationService = authenticationService,

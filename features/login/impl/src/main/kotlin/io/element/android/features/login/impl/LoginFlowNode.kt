@@ -23,7 +23,6 @@ import com.bumble.appyx.navmodel.backstack.BackStack
 import com.bumble.appyx.navmodel.backstack.operation.pop
 import com.bumble.appyx.navmodel.backstack.operation.push
 import com.bumble.appyx.navmodel.backstack.operation.replace
-import com.bumble.appyx.navmodel.backstack.operation.singleTop
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedInject
@@ -33,9 +32,7 @@ import io.element.android.features.login.api.LoginEntryPoint
 import io.element.android.features.login.impl.accountprovider.AccountProviderDataSource
 import io.element.android.features.login.impl.classic.ElementClassicConnection
 import io.element.android.features.login.impl.qrcode.QrCodeLoginFlowNode
-import io.element.android.features.login.impl.screens.chooseaccountprovider.ChooseAccountProviderNode
 import io.element.android.features.login.impl.screens.classic.ClassicFlowNode
-import io.element.android.features.login.impl.screens.createaccount.CreateAccountNode
 import io.element.android.features.login.impl.screens.loginpassword.LoginPasswordNode
 import io.element.android.features.login.impl.screens.nativeregistration.NativeRegistrationNode
 import io.element.android.features.login.impl.screens.onboarding.OnBoardingNode
@@ -49,9 +46,9 @@ import io.element.android.libraries.architecture.callback
 import io.element.android.libraries.architecture.createNode
 import io.element.android.libraries.architecture.inputs
 import io.element.android.libraries.di.annotations.AppCoroutineScope
-import io.element.android.libraries.matrix.api.auth.OidcDetails
-import io.element.android.libraries.oidc.api.OidcAction
-import io.element.android.libraries.oidc.api.OidcActionFlow
+import io.element.android.libraries.matrix.api.auth.OAuthDetails
+import io.element.android.libraries.oauth.api.OAuthAction
+import io.element.android.libraries.oauth.api.OAuthActionFlow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -63,7 +60,7 @@ class LoginFlowNode(
     @Assisted buildContext: BuildContext,
     @Assisted plugins: List<Plugin>,
     private val accountProviderDataSource: AccountProviderDataSource,
-    private val oidcActionFlow: OidcActionFlow,
+    private val oAuthActionFlow: OAuthActionFlow,
     @AppCoroutineScope
     private val appCoroutineScope: CoroutineScope,
     private val elementClassicConnection: ElementClassicConnection,
@@ -99,7 +96,7 @@ class LoginFlowNode(
                     // by pressing back or by closing the Custom Chrome Tab.
                     lifecycleScope.launch {
                         delay(5000)
-                        oidcActionFlow.post(OidcAction.GoBack(toUnblock = true))
+                        oAuthActionFlow.post(OAuthAction.GoBack(toUnblock = true))
                     }
                 }
             }
@@ -122,23 +119,15 @@ class LoginFlowNode(
         data object AppDeveloperSettings : NavTarget
 
         @Parcelize
-        data object ChooseAccountProvider : NavTarget
+        data object NativeRegistration : NavTarget
+
+        @Parcelize
+        data class PasswordReset(val initialEmail: String) : NavTarget
 
         @Parcelize
         data class LoginPassword(
             val initialLogin: String = "",
         ) : NavTarget
-
-        @Parcelize
-        data object NativeRegistration : NavTarget
-
-        @Parcelize
-        data class PasswordReset(
-            val initialEmail: String = "",
-        ) : NavTarget
-
-        @Parcelize
-        data class CreateAccount(val url: String) : NavTarget
     }
 
     override fun resolve(navTarget: NavTarget, buildContext: BuildContext): Node {
@@ -157,32 +146,21 @@ class LoginFlowNode(
                         backstack.push(NavTarget.LoginPassword())
                     }
 
-                    override fun navigateToNativeRegistration() {
-                        backstack.push(NavTarget.NativeRegistration)
-                    }
-
-                    override fun navigateToOidc(oidcDetails: OidcDetails) {
-                        navigateToMas(oidcDetails)
-                    }
-
-                    override fun navigateToCreateAccount(url: String) {
-                        backstack.push(NavTarget.CreateAccount(url))
+                    override fun navigateToOAuth(oAuthDetails: OAuthDetails) {
+                        navigateToMas(oAuthDetails)
                     }
                 }
                 createNode<ClassicFlowNode>(buildContext, listOf(callback))
             }
             is NavTarget.OnBoarding -> {
                 val callback = object : OnBoardingNode.Callback {
-                    override fun navigateToSignUpFlow(accountProvider: String?) {
-                        appCoroutineScope.launch {
-                            val targetAccountProvider = accountProvider ?: accountProviderDataSource.flow.value.url
-                            accountProviderDataSource.setUrl(targetAccountProvider)
-                            backstack.push(NavTarget.NativeRegistration)
-                        }
+                    override fun navigateToSignUpFlow() {
+                        backstack.push(NavTarget.NativeRegistration)
                     }
 
                     override fun navigateToSignInFlow(mustChooseAccountProvider: Boolean) {
-                        backstack.push(NavTarget.ChooseAccountProvider)
+                        val initialLogin = inputs<Params>().loginHint.orEmpty()
+                        backstack.push(NavTarget.LoginPassword(initialLogin))
                     }
 
                     override fun navigateToQrCode() {
@@ -193,12 +171,8 @@ class LoginFlowNode(
                         callback.navigateToBugReport()
                     }
 
-                    override fun navigateToOidc(oidcDetails: OidcDetails) {
-                        navigateToMas(oidcDetails)
-                    }
-
-                    override fun navigateToCreateAccount(url: String) {
-                        backstack.push(NavTarget.CreateAccount(url))
+                    override fun navigateToOAuth(oAuthDetails: OAuthDetails) {
+                        navigateToMas(oAuthDetails)
                     }
 
                     override fun navigateToDeveloperSettings() {
@@ -207,10 +181,6 @@ class LoginFlowNode(
 
                     override fun navigateToLoginPassword() {
                         backstack.push(NavTarget.LoginPassword())
-                    }
-
-                    override fun navigateToNativeRegistration() {
-                        backstack.push(NavTarget.NativeRegistration)
                     }
 
                     override fun onDone() {
@@ -241,26 +211,6 @@ class LoginFlowNode(
                     callback = callback,
                 )
             }
-            NavTarget.ChooseAccountProvider -> {
-                val callback = object : ChooseAccountProviderNode.Callback {
-                    override fun navigateToOidc(oidcDetails: OidcDetails) {
-                        navigateToMas(oidcDetails)
-                    }
-
-                    override fun navigateToCreateAccount(url: String) {
-                        backstack.push(NavTarget.CreateAccount(url))
-                    }
-
-                    override fun navigateToLoginPassword() {
-                        backstack.push(NavTarget.LoginPassword())
-                    }
-
-                    override fun navigateToNativeRegistration() {
-                        backstack.push(NavTarget.NativeRegistration)
-                    }
-                }
-                createNode<ChooseAccountProviderNode>(buildContext, listOf(callback))
-            }
             NavTarget.QrCode -> {
                 val callback = object : QrCodeLoginFlowNode.Callback {
                     override fun navigateBack() {
@@ -268,17 +218,6 @@ class LoginFlowNode(
                     }
                 }
                 createNode<QrCodeLoginFlowNode>(buildContext, listOf(callback))
-            }
-            is NavTarget.LoginPassword -> {
-                val inputs = LoginPasswordNode.Inputs(
-                    initialLogin = navTarget.initialLogin,
-                )
-                val callback = object : LoginPasswordNode.Callback {
-                    override fun navigateToPasswordReset(initialEmail: String) {
-                        backstack.push(NavTarget.PasswordReset(initialEmail))
-                    }
-                }
-                createNode<LoginPasswordNode>(buildContext, plugins = listOf(inputs, callback))
             }
             NavTarget.NativeRegistration -> {
                 createNode<NativeRegistrationNode>(buildContext)
@@ -294,19 +233,24 @@ class LoginFlowNode(
                 }
                 createNode<PasswordResetNode>(buildContext, plugins = listOf(inputs, callback))
             }
-            is NavTarget.CreateAccount -> {
-                val inputs = CreateAccountNode.Inputs(
-                    url = navTarget.url,
+            is NavTarget.LoginPassword -> {
+                val inputs = LoginPasswordNode.Inputs(
+                    initialLogin = navTarget.initialLogin,
                 )
-                createNode<CreateAccountNode>(buildContext, listOf(inputs))
+                val callback = object : LoginPasswordNode.Callback {
+                    override fun navigateToPasswordReset(initialEmail: String) {
+                        backstack.push(NavTarget.PasswordReset(initialEmail))
+                    }
+                }
+                createNode<LoginPasswordNode>(buildContext, plugins = listOf(inputs, callback))
             }
         }
     }
 
-    private fun navigateToMas(oidcDetails: OidcDetails) {
+    private fun navigateToMas(oAuthDetails: OAuthDetails) {
         activity?.let {
             externalAppStarted = true
-            it.openUrlInChromeCustomTab(null, darkTheme, oidcDetails.url)
+            it.openUrlInChromeCustomTab(null, darkTheme, oAuthDetails.url)
         }
     }
 

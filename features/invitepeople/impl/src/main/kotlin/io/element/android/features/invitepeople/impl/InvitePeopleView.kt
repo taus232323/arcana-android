@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -28,7 +29,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import io.element.android.compound.theme.ElementTheme
 import io.element.android.compound.tokens.generated.CompoundIcons
-import io.element.android.features.invitepeople.api.InvitePeopleEvents
+import io.element.android.features.invitepeople.api.InvitePeopleEvent
 import io.element.android.libraries.architecture.AsyncData
 import io.element.android.libraries.designsystem.atomic.molecules.ButtonRowMolecule
 import io.element.android.libraries.designsystem.atomic.molecules.IconTitleSubtitleMolecule
@@ -54,6 +55,8 @@ import io.element.android.libraries.matrix.ui.components.MatrixUserRow
 import io.element.android.libraries.matrix.ui.components.SelectedUsersRowList
 import io.element.android.libraries.matrix.ui.model.getAvatarData
 import io.element.android.libraries.matrix.ui.model.getBestName
+import io.element.android.libraries.testtags.TestTags
+import io.element.android.libraries.testtags.testTag
 import io.element.android.libraries.ui.strings.CommonStrings
 import io.element.android.libraries.ui.utils.strings.simplePluralStringResource
 import kotlinx.collections.immutable.ImmutableList
@@ -98,11 +101,11 @@ private fun InvitePeopleContentView(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         fun toggleUser(user: MatrixUser) {
-            state.eventSink(DefaultInvitePeopleEvents.ToggleUser(user))
+            state.eventSink(DefaultInvitePeopleEvent.ToggleUser(user))
         }
 
         InvitePeopleSearchBar(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.imePadding().fillMaxWidth(),
             queryState = state.searchQuery,
             showLoader = state.showSearchLoader,
             selectedUsers = state.selectedUsers,
@@ -110,7 +113,7 @@ private fun InvitePeopleContentView(
             active = state.isSearchActive,
             onActiveChange = {
                 state.eventSink(
-                    DefaultInvitePeopleEvents.OnSearchActiveChanged(
+                    DefaultInvitePeopleEvent.OnSearchActiveChanged(
                         it
                     )
                 )
@@ -140,7 +143,7 @@ private fun InvitePeopleContentView(
                         CheckableUserRow(
                             checked = invitableUser.isSelected,
                             onCheckedChange = {
-                                state.eventSink(DefaultInvitePeopleEvents.ToggleUser(invitableUser.matrixUser))
+                                state.eventSink(DefaultInvitePeopleEvent.ToggleUser(invitableUser.matrixUser))
                             },
                             data = CheckableUserRowData.Resolved(
                                 avatarData = invitableUser.matrixUser.getAvatarData(AvatarSize.UserListItem),
@@ -159,15 +162,14 @@ private fun InvitePeopleContentView(
         if (state.sendInvitesAction is ConfirmingUnknownUserInvitation) {
             InvitePeopleConfirmModal(
                 users = state.sendInvitesAction.users,
-                onDismiss = { state.eventSink.invoke(DefaultInvitePeopleEvents.DismissUnknownUsersModal) },
-                onInvite = { state.eventSink.invoke(InvitePeopleEvents.SendInvites) },
-                onRemove = { state.eventSink.invoke(DefaultInvitePeopleEvents.RemoveUnknownUsers) }
+                onDismiss = { state.eventSink.invoke(DefaultInvitePeopleEvent.DismissUnknownUsersModal) },
+                onInvite = { state.eventSink.invoke(InvitePeopleEvent.SendInvites) },
+                onRemove = { state.eventSink.invoke(DefaultInvitePeopleEvent.RemoveUnknownUsers) }
             )
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun InvitePeopleSearchBar(
     queryState: TextFieldState,
@@ -262,6 +264,7 @@ private fun InvitePeopleConfirmModal(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         dragHandle = null,
+        scrollable = false,
     ) {
         IconTitleSubtitleMolecule(
             title = simplePluralStringResource(
@@ -287,31 +290,33 @@ private fun InvitePeopleConfirmModal(
             items(users) { user ->
                 MatrixUserRow(user)
             }
-        }
-
-        ButtonRowMolecule(
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.padding(16.dp)
-        ) {
-            OutlinedButton(
-                text = stringResource(CommonStrings.action_remove),
-                onClick = onRemove,
-                leadingIcon = IconSource.Vector(CompoundIcons.Close()),
-                modifier = Modifier.weight(1f)
-            )
-            Button(
-                text = stringResource(CommonStrings.action_invite),
-                onClick = onInvite,
-                leadingIcon = IconSource.Vector(CompoundIcons.Check()),
-                modifier = Modifier.weight(1f)
-            )
+            // The buttons are part of the list, so that the user has to scroll through all the users before being able to invite them.
+            item {
+                ButtonRowMolecule(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier.padding(16.dp)
+                ) {
+                    OutlinedButton(
+                        text = stringResource(CommonStrings.action_remove),
+                        onClick = onRemove,
+                        leadingIcon = IconSource.Vector(CompoundIcons.Close()),
+                        modifier = Modifier.weight(1f),
+                    )
+                    Button(
+                        text = stringResource(CommonStrings.action_invite),
+                        onClick = onInvite,
+                        leadingIcon = IconSource.Vector(CompoundIcons.Check()),
+                        modifier = Modifier.weight(1f).testTag(TestTags.confirmInviteUnknown),
+                    )
+                }
+            }
         }
     }
 }
 
 @PreviewsDayNight
 @Composable
-internal fun InvitePeopleViewPreview(@PreviewParameter(DefaultInvitePeopleStateProvider::class) state: DefaultInvitePeopleState) =
+internal fun InvitePeopleViewPreview(@PreviewParameter(DefaultInvitePeopleStatePreviewParam::class) state: DefaultInvitePeopleState) =
     ElementPreview {
         InvitePeopleView(state = state)
     }

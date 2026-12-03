@@ -14,6 +14,7 @@
         android:name="android.hardware.microphone"
         android:required="false" />
 
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.CAMERA" />
@@ -29,14 +30,14 @@
     <application>
         <activity
             android:name=".ui.ElementCallActivity"
-            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden|keyboard|navigation|uiMode"
             android:exported="true"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden|keyboard|navigation|uiMode"
             android:label="@string/element_call"
             android:launchMode="singleTask"
             android:supportsPictureInPicture="true"
             android:taskAffinity="io.element.android.features.call">
 
-            <!-- Custom scheme: arcana://call?url=https%3A%2F%2Fcall.element.io%2F... -->
+            <!-- Custom scheme: arcana://call?url=https%3A%2F%2Fcall.celesteai.ru%2F... -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
 
@@ -46,7 +47,15 @@
                 <data android:scheme="arcana" />
                 <data android:host="call" />
             </intent-filter>
-            <!-- Custom scheme used by Element Call widget: io.element.call:/?url=... -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="https" android:host="call.celesteai.ru" />
+            </intent-filter>
+            <!-- Custom scheme used by the Arcana call widget: io.element.call:/?url=... -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
 

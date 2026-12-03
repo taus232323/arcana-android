@@ -8,9 +8,7 @@
 package io.element.android.features.login.impl.nativeauth
 
 import com.google.common.truth.Truth.assertThat
-import dev.zacsweers.metro.Provider
 import io.element.android.libraries.androidutils.json.DefaultJsonProvider
-import io.element.android.libraries.androidutils.json.JsonProvider
 import io.element.android.libraries.network.RetrofitFactory
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
@@ -20,7 +18,7 @@ import org.junit.Test
 
 class MatrixNativeAuthServiceTest {
     @Test
-    fun `start email login sends user identifier for username`() = runTest {
+    fun `start email login sends the username in the login field`() = runTest {
         val server = MockWebServer()
         server.enqueue(
             MockResponse()
@@ -43,9 +41,6 @@ class MatrixNativeAuthServiceTest {
             assertThat(request.path).isEqualTo("/_matrix/client/v3/login")
             val body = request.body.readUtf8()
             assertThat(body).contains("\"login\":\"alice\"")
-            assertThat(body).contains("\"identifier\":")
-            assertThat(body).contains("\"type\":\"m.id.user\"")
-            assertThat(body).contains("\"user\":\"alice\"")
             assertThat(body).contains("\"password\":\"password\"")
             assertThat(body).contains("\"send_attempt\":1")
             assertThat(result.isSuccess).isTrue()
@@ -55,7 +50,7 @@ class MatrixNativeAuthServiceTest {
     }
 
     @Test
-    fun `start email login sends third-party identifier for email`() = runTest {
+    fun `start email login sends the email address in the login field`() = runTest {
         val server = MockWebServer()
         server.enqueue(
             MockResponse()
@@ -78,10 +73,6 @@ class MatrixNativeAuthServiceTest {
             assertThat(request.path).isEqualTo("/_matrix/client/v3/login")
             val body = request.body.readUtf8()
             assertThat(body).contains("\"login\":\"alice@example.com\"")
-            assertThat(body).contains("\"identifier\":")
-            assertThat(body).contains("\"type\":\"m.id.thirdparty\"")
-            assertThat(body).contains("\"medium\":\"email\"")
-            assertThat(body).contains("\"address\":\"alice@example.com\"")
             assertThat(body).contains("\"password\":\"password\"")
             assertThat(body).contains("\"send_attempt\":1")
             assertThat(result.isSuccess).isTrue()
@@ -169,12 +160,8 @@ class MatrixNativeAuthServiceTest {
         val jsonProvider = DefaultJsonProvider()
         return DefaultMatrixNativeAuthService(
             retrofitFactory = RetrofitFactory(
-                okHttpClient = object : Provider<OkHttpClient> {
-                    override fun invoke(): OkHttpClient = OkHttpClient()
-                },
-                json = object : Provider<JsonProvider> {
-                    override fun invoke(): JsonProvider = jsonProvider
-                },
+                callFactory = { OkHttpClient() },
+                json = { jsonProvider },
             ),
             jsonProvider = jsonProvider,
         )

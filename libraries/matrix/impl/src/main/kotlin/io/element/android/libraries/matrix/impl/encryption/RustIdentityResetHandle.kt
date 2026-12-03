@@ -10,9 +10,11 @@ package io.element.android.libraries.matrix.impl.encryption
 
 import io.element.android.libraries.core.extensions.runCatchingExceptions
 import io.element.android.libraries.matrix.api.core.UserId
-import io.element.android.libraries.matrix.api.encryption.IdentityOidcResetHandle
+import io.element.android.libraries.matrix.api.encryption.IdentityOAuthResetHandle
 import io.element.android.libraries.matrix.api.encryption.IdentityPasswordResetHandle
 import io.element.android.libraries.matrix.api.encryption.IdentityResetHandle
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.withContext
 import org.matrix.rustcomponents.sdk.AuthData
 import org.matrix.rustcomponents.sdk.AuthDataPasswordDetails
 import org.matrix.rustcomponents.sdk.CrossSigningResetAuthType
@@ -20,14 +22,20 @@ import org.matrix.rustcomponents.sdk.CrossSigningResetAuthType
 object RustIdentityResetHandleFactory {
     fun create(
         userId: UserId,
-        identityResetHandle: org.matrix.rustcomponents.sdk.IdentityResetHandle?
+        identityResetHandle: org.matrix.rustcomponents.sdk.IdentityResetHandle?,
+        dispatcher: CoroutineDispatcher,
     ): Result<IdentityResetHandle?> {
         return runCatchingExceptions {
             identityResetHandle?.let {
                 when (val authType = identityResetHandle.authType()) {
-                    is CrossSigningResetAuthType.Oidc -> RustOidcIdentityResetHandle(identityResetHandle, authType.info.approvalUrl)
+                    is CrossSigningResetAuthType.OAuth -> RustIdentityOAuthResetHandle(
+                        identityResetHandle,
+                        authType.info.approvalUrl,
+                        authType.info.session,
+                        dispatcher
+                    )
                     // User interactive authentication (user + password)
-                    CrossSigningResetAuthType.Uiaa -> RustPasswordIdentityResetHandle(userId, identityResetHandle)
+                    is CrossSigningResetAuthType.Uiaa -> RustPasswordIdentityResetHandle(userId, identityResetHandle, authType.info.session, dispatcher)
                 }
             }
         }
@@ -37,25 +45,31 @@ object RustIdentityResetHandleFactory {
 class RustPasswordIdentityResetHandle(
     private val userId: UserId,
     private val identityResetHandle: org.matrix.rustcomponents.sdk.IdentityResetHandle,
+    override val session: String,
+    private val dispatcher: CoroutineDispatcher,
 ) : IdentityPasswordResetHandle {
-    override suspend fun resetPassword(password: String): Result<Unit> {
-        return runCatchingExceptions { identityResetHandle.reset(AuthData.Password(AuthDataPasswordDetails(userId.value, password))) }
+    override suspend fun resetPassword(password: String): Result<Unit> = withContext(dispatcher) {
+        runCatchingExceptions {
+            identityResetHandle.reset(AuthData.Password(AuthDataPasswordDetails(userId.value, password, session)))
+        }
     }
 
-    override suspend fun cancel() {
+    override suspend fun cancel() = withContext(dispatcher) {
         identityResetHandle.cancelAndDestroy()
     }
 }
 
-class RustOidcIdentityResetHandle(
+class RustIdentityOAuthResetHandle(
     private val identityResetHandle: org.matrix.rustcomponents.sdk.IdentityResetHandle,
     override val url: String,
-) : IdentityOidcResetHandle {
-    override suspend fun resetOidc(): Result<Unit> {
-        return runCatchingExceptions { identityResetHandle.reset(null) }
+    override val session: String,
+    private val dispatcher: CoroutineDispatcher,
+) : IdentityOAuthResetHandle {
+    override suspend fun resetOAuth(): Result<Unit> = withContext(dispatcher) {
+        runCatchingExceptions { identityResetHandle.reset(AuthData.OAuth(session)) }
     }
 
-    override suspend fun cancel() {
+    override suspend fun cancel() = withContext(dispatcher) {
         identityResetHandle.cancelAndDestroy()
     }
 }

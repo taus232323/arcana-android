@@ -28,7 +28,10 @@ class FakeEncryptionService(
     private val pinUserIdentityResult: (UserId) -> Result<Unit> = { lambdaError() },
     private val withdrawVerificationResult: (UserId) -> Result<Unit> = { lambdaError() },
     private val getUserIdentityResult: (UserId) -> Result<IdentityState?> = { lambdaError() },
-    private val enableRecoveryLambda: (Boolean) -> Result<Unit> = { lambdaError() },
+    private val enableRecoveryLambda: (Boolean, String?) -> Result<String> = { _, _ -> lambdaError() },
+    private val resetRecoveryKeyLambda: () -> Result<String> = { Result.success(FAKE_RECOVERY_KEY) },
+    private val generateRecoveryKeyLambda: () -> String = { FAKE_RECOVERY_KEY },
+    private val activateRecoveryKeyLambda: () -> Result<Unit> = { Result.success(Unit) },
 ) : EncryptionService {
     private var disableRecoveryFailure: Exception? = null
     override val backupStateStateFlow: MutableStateFlow<BackupState> = MutableStateFlow(BackupState.UNKNOWN)
@@ -89,12 +92,18 @@ class FakeEncryptionService(
         this.hasDevicesToVerifyAgainst.value = hasDevicesToVerifyAgainst
     }
 
-    override suspend fun resetRecoveryKey(): Result<String> = simulateLongTask {
-        return Result.success(FAKE_RECOVERY_KEY)
+    override fun generateRecoveryKey(): String = generateRecoveryKeyLambda()
+
+    override suspend fun activateRecoveryKey(): Result<Unit> = simulateLongTask {
+        return activateRecoveryKeyLambda()
     }
 
-    override suspend fun enableRecovery(waitForBackupsToUpload: Boolean, passphrase: String?): Result<Unit> = simulateLongTask {
-        return enableRecoveryLambda(waitForBackupsToUpload)
+    override suspend fun resetRecoveryKey(): Result<String> = simulateLongTask {
+        return resetRecoveryKeyLambda()
+    }
+
+    override suspend fun enableRecovery(waitForBackupsToUpload: Boolean, passphrase: String?): Result<String> = simulateLongTask {
+        return enableRecoveryLambda(waitForBackupsToUpload, passphrase)
     }
 
     fun givenWaitForBackupUploadSteadyStateFlow(flow: Flow<BackupUploadState>) {

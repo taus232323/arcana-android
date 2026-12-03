@@ -15,14 +15,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 private const val DEFAULT_REMAINING_ATTEMPTS = 3
 
 class InMemoryLockScreenStore : LockScreenStore {
-    private val hasPinCode = MutableStateFlow(false)
     private var pinCode: String? = null
-        set(value) {
-            field = value
-            hasPinCode.value = value != null
-        }
     private var remainingAttempts: Int = DEFAULT_REMAINING_ATTEMPTS
-    private var isBiometricUnlockAllowed = MutableStateFlow(false)
+    private val isBiometricUnlockAllowed = MutableStateFlow(false)
 
     override suspend fun getRemainingPinCodeAttemptsNumber(): Int {
         return remainingAttempts
@@ -46,10 +41,6 @@ class InMemoryLockScreenStore : LockScreenStore {
 
     override suspend fun deleteEncryptedPinCode() {
         pinCode = null
-    }
-
-    override fun hasPinCode(): Flow<Boolean> {
-        return hasPinCode
     }
 
     override fun isBiometricUnlockAllowed(): Flow<Boolean> {

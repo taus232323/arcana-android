@@ -20,6 +20,11 @@ plugins {
 android {
     namespace = "io.element.android.features.login.impl"
 
+    defaultConfig {
+        // Must match the path of the Element mobile links intent filter in AndroidManifest.xml of the app module
+        buildConfigFieldStr("elementMobileLinkPath", BuildTimeConfig.ELEMENT_MOBILE_LINK_PATH)
+    }
+
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
@@ -72,7 +77,6 @@ dependencies {
     implementation(projects.libraries.core)
     implementation(projects.libraries.androidutils)
     implementation(projects.libraries.architecture)
-    implementation(projects.libraries.featureflag.api)
     implementation(projects.libraries.matrix.api)
     implementation(projects.libraries.network)
     implementation(projects.libraries.designsystem)
@@ -81,9 +85,9 @@ dependencies {
     implementation(projects.libraries.permissions.api)
     implementation(projects.libraries.sessionStorage.api)
     implementation(projects.libraries.qrcode)
-    implementation(projects.libraries.oidc.api)
+    implementation(projects.libraries.oauth.api)
+    implementation(projects.libraries.preferences.api)
     implementation(projects.libraries.uiUtils)
-    implementation(projects.libraries.wellknown.api)
     implementation(libs.androidx.browser)
     implementation(libs.androidx.webkit)
     implementation(platform(libs.network.okhttp.bom))
@@ -94,12 +98,11 @@ dependencies {
     api(projects.features.login.api)
 
     testCommonDependencies(libs, true)
-    testImplementation(projects.features.login.test)
     testImplementation(projects.features.enterprise.test)
     testImplementation(projects.features.preferences.test)
-    testImplementation(projects.libraries.featureflag.test)
+    testImplementation(projects.libraries.preferences.test)
     testImplementation(projects.libraries.matrix.test)
-    testImplementation(projects.libraries.oidc.test)
+    testImplementation(projects.libraries.oauth.test)
     testImplementation(projects.libraries.permissions.test)
     testImplementation(projects.libraries.sessionStorage.test)
     testImplementation(projects.libraries.wellknown.test)

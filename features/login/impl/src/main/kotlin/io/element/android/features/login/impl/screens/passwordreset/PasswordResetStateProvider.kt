@@ -8,8 +8,8 @@
 package io.element.android.features.login.impl.screens.passwordreset
 
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
-import io.element.android.features.login.impl.accountprovider.AccountProvider
-import io.element.android.features.login.impl.accountprovider.anAccountProvider
+import io.element.android.libraries.matrix.api.accountprovider.AccountProvider
+import io.element.android.features.login.impl.accountprovider.anAccountProviderManaged
 import io.element.android.features.login.impl.nativeauth.PendingPasswordReset
 import io.element.android.features.login.impl.nativeauth.UiaaFlow
 import io.element.android.libraries.architecture.AsyncData
@@ -51,7 +51,7 @@ open class PasswordResetStateProvider : PreviewParameterProvider<PasswordResetSt
 }
 
 fun aPasswordResetState(
-    accountProvider: AccountProvider = anAccountProvider(),
+    accountProvider: AccountProvider = anAccountProviderManaged(),
     formState: PasswordResetFormState = PasswordResetFormState.Default,
     step: PasswordResetStep = PasswordResetStep.Email,
     resetAction: AsyncData<Unit> = AsyncData.Uninitialized,

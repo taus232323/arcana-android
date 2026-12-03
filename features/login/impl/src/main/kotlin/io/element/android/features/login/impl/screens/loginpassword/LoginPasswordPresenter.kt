@@ -20,6 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
+import io.element.android.appconfig.AuthenticationConfig
 import io.element.android.features.login.impl.accountprovider.AccountProviderDataSource
 import io.element.android.features.login.impl.nativeauth.EmailLoginResult
 import io.element.android.features.login.impl.nativeauth.MatrixNativeAuthService
@@ -118,7 +119,7 @@ class LoginPasswordPresenter(
                         LoginPasswordStep.Credentials -> {
                             if (pendingEmailLogin.value == null) {
                                 localCoroutineScope.startEmailLogin(
-                                    homeserverUrl = accountProvider.url,
+                                    homeserverUrl = AuthenticationConfig.DEFAULT_HOMESERVER_URL,
                                     formState = formState,
                                     pendingEmailLogin = pendingEmailLogin,
                                     loginAction = loginAction,

@@ -40,27 +40,29 @@ Matrix URI scheme:
 > matrix:u/alice:matrix.org
 > matrix:r/roomid:matrix.org
 
-Element Call (custom schemes; widget host is call.celesteai.ru):
+Arcana Call (custom schemes; widget host is call.celesteai.ru):
 > arcana://call?url=https%3A%2F%2Fcall.celesteai.ru%2FExample
 > io.element.call:/?url=https%3A%2F%2Fcall.celesteai.ru%2FExample
 
 ## Developer tools
 
+Scripts to trigger the links above are available in `./tools/adb/deeplink_*.sh`.
+
 Using an Android 12 or higher emulator
 
 Ensure links verification is enabled
 ```bash
-adb shell am compat enable 175408749 ru.celesteai.arcana.debug  
+adb shell am compat enable 175408749 ru.celesteai.arcana.debug
 ```
 
 Reset link verifications for the given package id
 ```bash
-adb shell pm set-app-links --package ru.celesteai.arcana.debug 0 all 
+adb shell pm set-app-links --package ru.celesteai.arcana.debug 0 all
 ```
 
 Force the package id links to be verified
 ```bash
-adb shell pm verify-app-links --re-verify ru.celesteai.arcana.debug 
+adb shell pm verify-app-links --re-verify ru.celesteai.arcana.debug
 ```
 
 Print the link verification of the package id

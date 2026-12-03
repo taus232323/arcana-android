@@ -18,6 +18,7 @@ object BuildTimeConfig {
     const val GOOGLE_APP_ID_NIGHTLY = "1:488818307130:android:0751e7a7097d6bb4ea0503"
 
     val METADATA_HOST_REVERSED: String? = "ru.celesteai.arcana"
+    val OAUTH_CLIENT_URL_PATH: String? = "apps/android"
     val URL_WEBSITE: String? = "https://arcana.celesteai.ru"
     val URL_LOGO: String? = null
     val URL_COPYRIGHT: String? = "https://arcana.celesteai.ru/terms#copyright"
@@ -35,7 +36,11 @@ object BuildTimeConfig {
     val SERVICES_SENTRY_DSN_RUST: String? = null
     val BUG_REPORT_URL: String? = null
     val BUG_REPORT_APP_NAME: String? = null
-
-    const val PUSH_CONFIG_INCLUDE_FIREBASE = true
-    const val PUSH_CONFIG_INCLUDE_UNIFIED_PUSH = true
+    const val PUSH_CONFIG_INCLUDE_FIREBASE: Boolean = true
+    const val PUSH_CONFIG_INCLUDE_UNIFIED_PUSH: Boolean = true
+    val PUSHER_APP_ID_RELEASE: String? = "ru.celesteai.arcana"
+    val PUSHER_APP_ID_DEBUG: String? = "ru.celesteai.arcana"
+    val PUSHER_APP_ID_NIGHTLY: String? = "ru.celesteai.arcana"
+    const val ELEMENT_LINKS_ENABLED: Boolean = false
+    const val ELEMENT_MOBILE_LINK_PATH: String = "/element/"
 }

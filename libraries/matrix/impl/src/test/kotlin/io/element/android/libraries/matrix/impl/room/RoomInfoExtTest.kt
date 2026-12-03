@@ -8,20 +8,23 @@
 
 package io.element.android.libraries.matrix.impl.room
 
+import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.matrix.api.user.MatrixUser
 import io.element.android.libraries.matrix.impl.fixtures.factories.aRustRoomHero
 import io.element.android.libraries.matrix.impl.fixtures.factories.aRustRoomInfo
+import io.element.android.libraries.matrix.impl.fixtures.fakes.FakeFfiRoom
 import io.element.android.libraries.matrix.test.A_USER_ID
+import io.element.android.tests.testutils.testCoroutineDispatchers
+import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
 class RoomInfoExtTest {
     @Test
     fun `get non empty element Heroes`() {
         val result = aRustRoomInfo(
-            isDirect = true,
-            activeMembersCount = 2uL,
+            isDm = true,
             heroes = listOf(aRustRoomHero())
         ).elementHeroes()
         assertThat(result).isEqualTo(
@@ -38,8 +41,7 @@ class RoomInfoExtTest {
     @Test
     fun `too many heroes and element Heroes is empty`() {
         val result = aRustRoomInfo(
-            isDirect = true,
-            activeMembersCount = 2uL,
+            isDm = true,
             heroes = listOf(aRustRoomHero(), aRustRoomHero())
         ).elementHeroes()
         assertThat(result).isEmpty()
@@ -48,20 +50,24 @@ class RoomInfoExtTest {
     @Test
     fun `not direct and element Heroes is empty`() {
         val result = aRustRoomInfo(
-            isDirect = false,
-            activeMembersCount = 2uL,
+            isDm = false,
             heroes = listOf(aRustRoomHero())
         ).elementHeroes()
         assertThat(result).isEmpty()
     }
 
     @Test
-    fun `too many members and element Heroes is empty`() {
-        val result = aRustRoomInfo(
-            isDirect = true,
-            activeMembersCount = 3uL,
-            heroes = listOf(aRustRoomHero())
-        ).elementHeroes()
-        assertThat(result).isEmpty()
+    fun `roomInfoUpdates returns the current value and then updates`() = runTest {
+        val roomInfo = aRustRoomInfo(isDm = true)
+        val room = FakeFfiRoom(roomInfo = roomInfo, testScope = backgroundScope)
+
+        room.roomInfoUpdates(dispatchers = testCoroutineDispatchers()).test {
+            assertThat(awaitItem()).isEqualTo(roomInfo)
+
+            val newRoomInfo = aRustRoomInfo(isDm = false)
+            room.givenRoomInfoUpdate(newRoomInfo)
+
+            assertThat(awaitItem()).isEqualTo(newRoomInfo)
+        }
     }
 }
