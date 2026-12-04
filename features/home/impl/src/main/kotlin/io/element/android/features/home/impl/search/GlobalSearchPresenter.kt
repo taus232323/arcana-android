@@ -49,6 +49,7 @@ import io.element.android.libraries.matrix.api.timeline.item.event.MessageTypeWi
 import io.element.android.libraries.matrix.api.timeline.item.event.StickerMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.VideoMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.VoiceMessageType
+import io.element.android.libraries.matrix.api.timeline.item.event.isKeyVerificationRequest
 import io.element.android.libraries.matrix.api.timeline.item.event.isMediaContent
 import io.element.android.libraries.matrix.ui.components.AttachmentThumbnailType
 import io.element.android.libraries.matrix.ui.messages.toPlainText
@@ -296,6 +297,7 @@ class GlobalSearchPresenter(
         roomInfo: RoomInfo,
         formattedTimestamp: String,
     ): MessageSearchListItem.Message? {
+        if ((result.content as? MessageContent)?.type?.isKeyVerificationRequest == true) return null
         val body = latestEventFormatter.format(
             latestEvent = LatestEventValue.Remote(
                 timestamp = result.timestamp,

@@ -46,6 +46,7 @@ import io.element.android.libraries.matrix.test.FakeMatrixClient
 import io.element.android.libraries.matrix.test.media.aMediaSource
 import io.element.android.libraries.matrix.test.permalink.FakePermalinkParser
 import io.element.android.libraries.matrix.test.room.aRemoteLatestEvent
+import io.element.android.libraries.matrix.test.timeline.aMessageContent
 import io.element.android.libraries.matrix.test.timeline.aPollContent
 import io.element.android.libraries.matrix.test.timeline.aProfileChangeMessageContent
 import io.element.android.libraries.matrix.test.timeline.aProfileDetails
@@ -79,6 +80,22 @@ class DefaultRoomLatestEventFormatterTest : RobolectricTest() {
     }
 
     @Test
+    fun `verification requests have no room preview`() {
+        val fallback = "@alice:example.org is requesting to verify your key."
+        val event = createLatestEvent(
+            sentByYou = false,
+            senderDisplayName = "Alice",
+            content = aMessageContent(
+                body = fallback,
+                messageType = OtherMessageType("m.key.verification.request", fallback),
+            ),
+        )
+
+        assertThat(formatter.format(event, isDmRoom = true)).isNull()
+        assertThat(formatter.format(event, isDmRoom = false)).isNull()
+    }
+
+    @Test
     @Config(qualifiers = "en")
     fun `Redacted content`() {
         val expected = "Message removed"
@@ -102,13 +119,13 @@ class DefaultRoomLatestEventFormatterTest : RobolectricTest() {
         val info = ImageInfo(null, null, null, null, null, null, null)
         val message = createLatestEvent(false, null, aStickerContent(body, info, aMediaSource(url = "url")))
         val result = formatter.format(message, false)
-        val expectedBody = "⁨" + someoneElseId.value + "⁩: Sticker: a sticker body"
+        val expectedBody = "⁨" + someoneElseId.displayNameWithAt + "⁩: Sticker: a sticker body"
         // Check we have formatting
         assertThat(result is AnnotatedString).isTrue()
         // And there is a bold span for the 'Sticker' part
         val boldSpanStyle = (result as AnnotatedString).spanStyles.lastOrNull { it.item.fontWeight == FontWeight.Bold }
         assertThat(boldSpanStyle).isNotNull()
-        val spanStart = someoneElseId.value.length + 4
+        val spanStart = someoneElseId.displayNameWithAt.length + 4
         assertThat(boldSpanStyle!!.start..boldSpanStyle.end).isEqualTo(spanStart..spanStart + 7)
         assertThat(result.toString()).isEqualTo(expectedBody)
     }
@@ -863,7 +880,7 @@ class DefaultRoomLatestEventFormatterTest : RobolectricTest() {
 
         val someoneChangedDisplayNameEvent = createLatestEvent(sentByYou = false, senderDisplayName = otherName, content = changedContent)
         val someoneChangedDisplayName = formatter.format(someoneChangedDisplayNameEvent, false)
-        assertThat(someoneChangedDisplayName).isEqualTo("$someoneElseId changed their display name from $oldDisplayName to $newDisplayName")
+        assertThat(someoneChangedDisplayName).isEqualTo("${someoneElseId.displayNameWithAt} changed their display name from $oldDisplayName to $newDisplayName")
 
         val youSetDisplayNameEvent = createLatestEvent(sentByYou = true, senderDisplayName = null, content = setContent)
         val youSetDisplayName = formatter.format(youSetDisplayNameEvent, false)
@@ -871,7 +888,7 @@ class DefaultRoomLatestEventFormatterTest : RobolectricTest() {
 
         val someoneSetDisplayNameEvent = createLatestEvent(sentByYou = false, senderDisplayName = otherName, content = setContent)
         val someoneSetDisplayName = formatter.format(someoneSetDisplayNameEvent, false)
-        assertThat(someoneSetDisplayName).isEqualTo("$someoneElseId set their display name to $newDisplayName")
+        assertThat(someoneSetDisplayName).isEqualTo("${someoneElseId.displayNameWithAt} set their display name to $newDisplayName")
 
         val youRemovedDisplayNameEvent = createLatestEvent(sentByYou = true, senderDisplayName = null, content = removedContent)
         val youRemovedDisplayName = formatter.format(youRemovedDisplayNameEvent, false)
@@ -879,7 +896,7 @@ class DefaultRoomLatestEventFormatterTest : RobolectricTest() {
 
         val someoneRemovedDisplayNameEvent = createLatestEvent(sentByYou = false, senderDisplayName = otherName, content = removedContent)
         val someoneRemovedDisplayName = formatter.format(someoneRemovedDisplayNameEvent, false)
-        assertThat(someoneRemovedDisplayName).isEqualTo("$someoneElseId removed their display name (it was $oldDisplayName)")
+        assertThat(someoneRemovedDisplayName).isEqualTo("${someoneElseId.displayNameWithAt} removed their display name (it was $oldDisplayName)")
 
         val unchangedEvent = createLatestEvent(sentByYou = true, senderDisplayName = otherName, content = sameContent)
         val unchangedResult = formatter.format(unchangedEvent, false)

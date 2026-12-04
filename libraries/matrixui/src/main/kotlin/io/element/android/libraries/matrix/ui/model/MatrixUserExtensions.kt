@@ -13,19 +13,20 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.res.stringResource
 import io.element.android.libraries.designsystem.components.avatar.AvatarData
 import io.element.android.libraries.designsystem.components.avatar.AvatarSize
+import io.element.android.libraries.matrix.api.core.asUserDisplayName
 import io.element.android.libraries.matrix.api.user.MatrixUser
 import io.element.android.libraries.ui.strings.CommonStrings
 
 fun MatrixUser.getAvatarData(size: AvatarSize) = AvatarData(
     id = userId.value,
-    name = displayName,
+    name = displayName?.asUserDisplayName(),
     url = avatarUrl,
     size = size,
     thumbnail = avatarThumbnail,
 )
 
 fun MatrixUser.getBestName(): String {
-    return displayName?.takeIf { it.isNotEmpty() } ?: userId.displayNameWithAt
+    return displayName?.takeIf { it.isNotEmpty() }?.asUserDisplayName() ?: userId.displayNameWithAt
 }
 
 @Composable
@@ -35,7 +36,7 @@ fun MatrixUser.getFullName(): String {
         if (name.isNullOrBlank()) {
             userId.displayNameWithAt
         } else {
-            stringResource(CommonStrings.common_name_and_id, name, userId.displayNameWithAt)
+            stringResource(CommonStrings.common_name_and_id, name.asUserDisplayName(), userId.displayNameWithAt)
         }
     }
 }

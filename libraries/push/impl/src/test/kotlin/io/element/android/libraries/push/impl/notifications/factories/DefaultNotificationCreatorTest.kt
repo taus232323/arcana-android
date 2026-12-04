@@ -460,8 +460,8 @@ class DefaultNotificationCreatorTest : RobolectricTest() {
             showSessionId = true,
         )
         assertThat(NotificationCompat.getShortcutId(result)).isNull()
-        assertThat(result.subText()).isEqualTo(A_SESSION_ID.value)
-        assertThat(result.conversationTitle()).isEqualTo("${A_SESSION_ID.value} · roomDisplayName")
+        assertThat(result.subText()).isEqualTo(A_SESSION_ID.displayNameWithAt)
+        assertThat(result.conversationTitle()).isEqualTo("${A_SESSION_ID.displayNameWithAt} · roomDisplayName")
     }
 
     @Test
@@ -477,8 +477,8 @@ class DefaultNotificationCreatorTest : RobolectricTest() {
             showSessionId = true,
         )
         assertThat(NotificationCompat.getShortcutId(sharedResult)).isNull()
-        assertThat(sharedResult.subText()).isEqualTo(A_SESSION_ID.value)
-        assertThat(sharedResult.conversationTitle()).isEqualTo("${A_SESSION_ID.value} · roomDisplayName")
+        assertThat(sharedResult.subText()).isEqualTo(A_SESSION_ID.displayNameWithAt)
+        assertThat(sharedResult.conversationTitle()).isEqualTo("${A_SESSION_ID.displayNameWithAt} · roomDisplayName")
         val notSharedResult = sut.createRoomNotification(
             events = listOf(aNotifiableMessageEvent(eventId = AN_EVENT_ID_2, body = "Another message")),
             existingNotification = sharedResult,

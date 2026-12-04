@@ -37,3 +37,6 @@ value class UserId(val value: String) : Serializable {
     val domainName: String?
         get() = value.substringAfter(":").takeIf { it.isNotEmpty() }
 }
+
+/** Formats a display name that may contain a full Matrix user ID as its only value. */
+fun String.asUserDisplayName(): String = if (MatrixPatterns.isUserId(this)) UserId(this).displayNameWithAt else this

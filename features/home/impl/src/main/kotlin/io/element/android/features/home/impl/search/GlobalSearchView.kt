@@ -495,7 +495,7 @@ private fun LazyListScope.searchHistory(
                             val dmUserId = result.roomInfo.heroes.firstOrNull()?.userId
                             dmUserId?.let { userId ->
                                 Text(
-                                    text = userId.value,
+                                    text = userId.displayNameWithAt,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     style = ElementTheme.typography.fontBodyMdRegular,

@@ -36,7 +36,7 @@ class MentionSpanFormatterTest {
         val userId = A_USER_ID
         val mentionType = MentionType.User(userId)
         val result = formatter.formatDisplayText(mentionType)
-        assertThat(result.toString()).isEqualTo(userId.value)
+        assertThat(result.toString()).isEqualTo("@alice")
     }
 
     @Test

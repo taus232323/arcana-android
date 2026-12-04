@@ -60,6 +60,20 @@ class ToHtmlDocumentTest : RobolectricTest() {
     }
 
     @Test
+    fun `a mention hides the homeserver in its label and keeps the full permalink`() {
+        val userId = UserId("@alice:example.org")
+        val permalink = "https://matrix.to/#/${userId.value}"
+        val body = FormattedBody(MessageFormat.HTML, """Hey <a href="$permalink">${userId.value}</a>!""")
+
+        val document = body.toHtmlDocument(permalinkParser = object : PermalinkParser {
+            override fun parse(uriString: String): PermalinkData = PermalinkData.UserLink(userId)
+        })
+
+        assertThat(document?.text()).isEqualTo("Hey @alice!")
+        assertThat(document?.selectFirst("a")?.attr("href")).isEqualTo(permalink)
+    }
+
+    @Test
     fun `toHtmlDocument - if a mention is found without an '@' prefix, it will be added`() {
         val body = FormattedBody(
             format = MessageFormat.HTML,

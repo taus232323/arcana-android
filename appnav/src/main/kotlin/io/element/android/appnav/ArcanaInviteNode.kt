@@ -51,6 +51,7 @@ import io.element.android.libraries.designsystem.theme.components.Button
 import io.element.android.libraries.designsystem.theme.components.OutlinedButton
 import io.element.android.libraries.designsystem.theme.components.Text
 import io.element.android.libraries.designsystem.theme.components.TextButton
+import io.element.android.libraries.matrix.api.core.asUserDisplayName
 import io.element.android.libraries.ui.strings.CommonStrings
 import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.core.UserId
@@ -271,15 +272,8 @@ private fun ArcanaInviteReadyView(
     webFallbackUrl: String?,
     modifier: Modifier = Modifier,
 ) {
-    val inviterName = invite.inviterDisplayName
-        ?: invite.inviterUserId?.let { rawId ->
-            // Hide homeserver suffix in UI: @alice:celesteai.ru -> @alice
-            if (rawId.startsWith("@") && rawId.contains(':')) {
-                "@" + rawId.removePrefix("@").substringBefore(':')
-            } else {
-                rawId
-            }
-        }
+    val inviterName = invite.inviterDisplayName?.asUserDisplayName()
+        ?: invite.inviterUserId?.asUserDisplayName()
         ?: stringResource(R.string.screen_arcana_invite_unknown_inviter)
     val roomName = invite.roomName ?: stringResource(R.string.screen_arcana_invite_private_chat)
     val fallbackUrl = invite.webUrl ?: webFallbackUrl

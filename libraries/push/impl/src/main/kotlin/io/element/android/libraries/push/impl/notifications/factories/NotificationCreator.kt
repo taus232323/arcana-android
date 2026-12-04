@@ -215,7 +215,7 @@ class DefaultNotificationCreator(
             .configureWith(notificationAccountParams)
             // Only display the account information if the room is also joined by another account.
             // Always set it, since the builder may have been created from an existing notification.
-            .setSubText(roomInfo.sessionId.value.takeIf { roomInfo.showSessionId })
+            .setSubText(roomInfo.sessionId.displayNameWithAt.takeIf { roomInfo.showSessionId })
             // ID of the corresponding shortcut, for conversation features under API 30+
             // Must match those created in the ShortcutInfoCompat.Builder()
             // for the notification to appear as a "Conversation":
@@ -562,7 +562,7 @@ class DefaultNotificationCreator(
         // The system displays the conversation title instead of the subText in the header of the notification,
         // so add the account information to the conversation title when it has to be displayed.
         return if (roomInfo.showSessionId) {
-            "${roomInfo.sessionId.value} · $title"
+            "${roomInfo.sessionId.displayNameWithAt} · $title"
         } else {
             title
         }

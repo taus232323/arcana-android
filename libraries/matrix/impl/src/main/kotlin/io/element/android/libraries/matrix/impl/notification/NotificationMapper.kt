@@ -15,6 +15,7 @@ import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.core.SessionId
 import io.element.android.libraries.matrix.api.core.ThreadId
 import io.element.android.libraries.matrix.api.core.UserId
+import io.element.android.libraries.matrix.api.core.asUserDisplayName
 import io.element.android.libraries.matrix.api.notification.NotificationContent
 import io.element.android.libraries.matrix.api.notification.NotificationData
 import io.element.android.libraries.matrix.impl.room.join.map
@@ -46,7 +47,7 @@ class NotificationMapper(
                     senderDisplayName = item.senderInfo.displayName,
                     senderIsNameAmbiguous = item.senderInfo.isNameAmbiguous,
                     roomAvatarUrl = item.roomInfo.avatarUrl ?: item.senderInfo.avatarUrl.takeIf { item.roomInfo.isDm },
-                    roomDisplayName = item.roomInfo.displayName,
+                    roomDisplayName = item.roomInfo.displayName?.asUserDisplayName(),
                     isDirect = item.roomInfo.isDirect,
                     isDm = item.roomInfo.isDm,
                     isSpace = item.roomInfo.isSpace,

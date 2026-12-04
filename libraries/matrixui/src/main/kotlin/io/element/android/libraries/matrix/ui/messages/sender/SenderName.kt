@@ -26,6 +26,7 @@ import io.element.android.libraries.designsystem.preview.ElementPreview
 import io.element.android.libraries.designsystem.preview.PreviewsDayNight
 import io.element.android.libraries.designsystem.theme.components.Text
 import io.element.android.libraries.matrix.api.core.UserId
+import io.element.android.libraries.matrix.api.core.asUserDisplayName
 import io.element.android.libraries.matrix.api.timeline.item.event.ProfileDetails
 import io.element.android.libraries.matrix.ui.model.toEmojiText
 
@@ -46,16 +47,16 @@ fun SenderName(
             is ProfileDetails.Error,
             ProfileDetails.Pending,
             ProfileDetails.Unavailable -> {
-                MainText(text = senderId.value, mode = senderNameMode)
+                MainText(text = senderId.displayNameWithAt, mode = senderNameMode)
             }
             is ProfileDetails.Ready -> {
-                val displayName = senderProfile.displayName
+                val displayName = senderProfile.displayName?.asUserDisplayName()
                 if (displayName.isNullOrEmpty()) {
-                    MainText(text = senderId.value, mode = senderNameMode)
+                    MainText(text = senderId.displayNameWithAt, mode = senderNameMode)
                 } else {
                     MainText(text = displayName, mode = senderNameMode)
                     if (senderProfile.displayNameAmbiguous) {
-                        SecondaryText(text = senderId.value, mode = senderNameMode)
+                        SecondaryText(text = senderId.displayNameWithAt, mode = senderNameMode)
                     }
                 }
                 val userStatus = senderProfile.displayedStatus

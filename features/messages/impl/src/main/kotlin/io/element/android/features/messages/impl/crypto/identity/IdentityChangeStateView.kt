@@ -83,7 +83,7 @@ private fun ViolationAlert(
             val displayName = identityChangeViolation.identityRoomMember.displayNameOrDefault
             val userIdStr = stringResource(
                 R.string.crypto_identity_change_pin_violation_new_user_id,
-                identityChangeViolation.identityRoomMember.userId,
+                identityChangeViolation.identityRoomMember.userId.displayNameWithAt,
             )
             val fullText = stringResource(textId, displayName, userIdStr, learnMoreStr)
             append(fullText)

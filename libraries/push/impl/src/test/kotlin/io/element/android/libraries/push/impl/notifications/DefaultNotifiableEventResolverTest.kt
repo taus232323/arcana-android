@@ -28,6 +28,7 @@ import io.element.android.libraries.matrix.api.timeline.item.event.ImageMessageT
 import io.element.android.libraries.matrix.api.timeline.item.event.LocationMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.MessageFormat
 import io.element.android.libraries.matrix.api.timeline.item.event.NoticeMessageType
+import io.element.android.libraries.matrix.api.timeline.item.event.OtherMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.StickerMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.TextMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.VideoMessageType
@@ -623,7 +624,7 @@ class DefaultNotifiableEventResolverTest : RobolectricTest() {
                 roomName = A_ROOM_NAME,
                 noisy = false,
                 title = null,
-                description = "@bob:server.org invited you to chat",
+                description = "@bob invited you to chat",
                 type = null,
                 timestamp = A_TIMESTAMP,
                 soundName = null,
@@ -663,7 +664,7 @@ class DefaultNotifiableEventResolverTest : RobolectricTest() {
                 roomName = A_ROOM_NAME,
                 noisy = false,
                 title = null,
-                description = "Bob (@bob:server.org) invited you to join the room",
+                description = "Bob (@bob) invited you to join the room",
                 type = null,
                 timestamp = A_TIMESTAMP,
                 soundName = null,
@@ -1023,6 +1024,22 @@ class DefaultNotifiableEventResolverTest : RobolectricTest() {
         val request = aPushRequest(A_SESSION_ID, A_ROOM_ID, AN_EVENT_ID, "firebase")
         val result = sut.resolveEvents(A_SESSION_ID, listOf(request))
         assertThat(result.getEvent(request)?.isSuccess).isTrue()
+    }
+
+    @Test
+    fun `an in-chat verification request is filtered out before creating a notification`() = runTest {
+        val request = aPushRequest(A_SESSION_ID, A_ROOM_ID, AN_EVENT_ID, "firebase")
+        val content = NotificationContent.MessageLike.RoomMessage(
+            senderId = A_USER_ID_2,
+            messageType = OtherMessageType("m.key.verification.request", "@alice:example.org is requesting to verify your key."),
+        )
+        val resolver = createDefaultNotifiableEventResolver(
+            notificationResult = Result.success(mapOf(AN_EVENT_ID to Result.success(aNotificationData(content = content)))),
+        )
+
+        val result = resolver.resolveEvents(A_SESSION_ID, listOf(request))
+
+        assertThat(result.getEvent(request)?.exceptionOrNull()).isEqualTo(NotificationResolverException.EventFilteredOut)
     }
 
     @Test

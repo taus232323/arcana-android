@@ -25,6 +25,7 @@ import io.element.android.libraries.designsystem.preview.PreviewsDayNight
 import io.element.android.libraries.designsystem.theme.LocalBuildMeta
 import io.element.android.libraries.matrix.api.auth.AuthenticationException
 import io.element.android.libraries.matrix.api.auth.OAuthDetails
+import io.element.android.libraries.matrix.api.core.asUserDisplayName
 import io.element.android.libraries.ui.strings.CommonStrings
 
 @Composable
@@ -104,7 +105,7 @@ fun LoginModeView(
                     // Ref: https://www.figma.com/design/kEAcfun9iSpszeUDvdKZ6b/ER-351--Multi-account-in-EX?node-id=1242-18532
                     ErrorDialog(
                         title = stringResource(R.string.error_account_already_logged_in_title),
-                        content = stringResource(R.string.error_account_already_logged_in, error.userId),
+                        content = stringResource(R.string.error_account_already_logged_in, error.userId.asUserDisplayName()),
                         onSubmit = onClearError,
                     )
                 }

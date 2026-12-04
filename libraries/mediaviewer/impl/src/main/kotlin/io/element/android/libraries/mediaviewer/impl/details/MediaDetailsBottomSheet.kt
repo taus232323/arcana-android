@@ -46,6 +46,7 @@ import io.element.android.libraries.designsystem.theme.components.ListItem
 import io.element.android.libraries.designsystem.theme.components.ListItemStyle
 import io.element.android.libraries.designsystem.theme.components.ModalBottomSheet
 import io.element.android.libraries.matrix.api.core.EventId
+import io.element.android.libraries.matrix.api.core.asUserDisplayName
 import io.element.android.libraries.mediaviewer.api.MediaInfo
 import io.element.android.libraries.mediaviewer.impl.R
 import io.element.android.libraries.ui.strings.CommonStrings
@@ -191,7 +192,7 @@ private fun SenderRow(
                 .weight(1f),
         ) {
             // Name
-            val bestName = mediaInfo.senderName ?: mediaInfo.senderId?.value.orEmpty()
+            val bestName = mediaInfo.senderName?.asUserDisplayName() ?: mediaInfo.senderId?.displayNameWithAt.orEmpty()
             val avatarColors = AvatarColorsProvider.provide(id)
             Text(
                 modifier = Modifier.clipToBounds(),
@@ -204,7 +205,7 @@ private fun SenderRow(
             // Id
             if (!mediaInfo.senderName.isNullOrEmpty()) {
                 Text(
-                    text = mediaInfo.senderId?.value.orEmpty(),
+                    text = mediaInfo.senderId?.displayNameWithAt.orEmpty(),
                     color = ElementTheme.colors.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

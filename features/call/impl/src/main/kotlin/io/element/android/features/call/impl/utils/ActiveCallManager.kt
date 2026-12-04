@@ -31,6 +31,7 @@ import io.element.android.libraries.di.annotations.AppCoroutineScope
 import io.element.android.libraries.di.annotations.ApplicationContext
 import io.element.android.libraries.matrix.api.MatrixClientProvider
 import io.element.android.libraries.matrix.api.core.SessionId
+import io.element.android.libraries.matrix.api.core.asUserDisplayName
 import io.element.android.libraries.matrixmedia.api.ImageLoaderHolder
 import io.element.android.libraries.push.api.notifications.ForegroundServiceType
 import io.element.android.libraries.push.api.notifications.NotificationIdProvider
@@ -280,7 +281,7 @@ class DefaultActiveCallManager(
             eventId = notificationData.eventId,
             senderId = notificationData.senderId,
             roomName = notificationData.roomName,
-            senderDisplayName = notificationData.senderName ?: notificationData.senderId.value,
+            senderDisplayName = notificationData.senderName?.asUserDisplayName() ?: notificationData.senderId.displayNameWithAt,
             roomAvatarUrl = notificationData.avatarUrl,
             notificationChannelId = notificationData.notificationChannelId,
             timestamp = notificationData.timestamp,

@@ -401,7 +401,7 @@ private fun RoomSummaryView(
                 overflow = TextOverflow.Ellipsis
             )
             val otherUserId = roomInfo.heroes.singleOrNull()?.userId?.takeIf { roomInfo.isDm }
-            val subtitle = roomInfo.canonicalAlias?.value ?: otherUserId?.value
+            val subtitle = roomInfo.canonicalAlias?.value ?: otherUserId?.displayNameWithAt
             if (subtitle != null) {
                 Text(
                     text = subtitle,

@@ -151,7 +151,7 @@ class MarkdownTextEditorState(
                         when (mention.type) {
                             is MentionType.User -> {
                                 permalinkBuilder.permalinkForUser(mention.type.userId).getOrNull()?.let { link ->
-                                    replace(start, end, "[${mention.type.userId}]($link)")
+                                    replace(start, end, "[${mention.type.userId.displayNameWithAt}]($link)")
                                 }
                             }
                             is MentionType.Everyone -> {

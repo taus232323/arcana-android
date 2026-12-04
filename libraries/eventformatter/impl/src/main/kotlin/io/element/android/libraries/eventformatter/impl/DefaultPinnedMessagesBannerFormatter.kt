@@ -34,6 +34,7 @@ import io.element.android.libraries.matrix.api.timeline.item.event.UnableToDecry
 import io.element.android.libraries.matrix.api.timeline.item.event.VideoMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.VoiceMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.getDisambiguatedDisplayName
+import io.element.android.libraries.matrix.api.timeline.item.event.isKeyVerificationRequest
 import io.element.android.libraries.matrix.ui.messages.toPlainText
 import io.element.android.libraries.ui.strings.CommonStrings
 import io.element.android.services.toolbox.api.strings.StringProvider
@@ -103,7 +104,7 @@ class DefaultPinnedMessagesBannerFormatter(
                     ?: sp.getString(CommonStrings.common_voice_message)
             }
             is OtherMessageType -> {
-                messageType.body
+                messageType.body.takeUnless { messageType.isKeyVerificationRequest }.orEmpty()
             }
             is GalleryMessageType -> {
                 messageType.body.prefixWith(CommonStrings.common_gallery)

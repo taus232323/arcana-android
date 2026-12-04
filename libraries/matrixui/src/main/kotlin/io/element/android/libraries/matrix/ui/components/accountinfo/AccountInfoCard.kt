@@ -136,7 +136,7 @@ private fun DeviceInfoRow(
 
 @Composable
 private fun AccountInfoCardUser(matrixUser: MatrixUser) {
-    val subtext = if (matrixUser.displayName.isNullOrEmpty()) null else matrixUser.userId.value
+    val subtext = if (matrixUser.displayName.isNullOrEmpty()) null else matrixUser.userId.displayNameWithAt
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,

@@ -255,7 +255,7 @@ class MarkdownTextEditorStateTest : RobolectricTest() {
         state.text.update(aMarkdownTextWithMentions(), needsDisplaying = false)
         val markdown = state.getMessageMarkdown(permalinkBuilder = permalinkBuilder)
         assertThat(markdown).isEqualTo(
-            "Hello [@alice:matrix.org](https://matrix.to/#/@alice:matrix.org) and everyone in @room" +
+            "Hello [@alice](https://matrix.to/#/@alice:matrix.org) and everyone in @room" +
                 " and a room [#room:domain.org](https://matrix.to/#/#room:domain.org)"
         )
         assertThat(state.text.value().toString()).isEqualTo("Hello @ and everyone in @ and a room #room:domain.org")

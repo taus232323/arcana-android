@@ -22,6 +22,7 @@ import io.element.android.libraries.matrix.api.timeline.item.event.OtherMessageT
 import io.element.android.libraries.matrix.api.timeline.item.event.TextMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.VideoMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.VoiceMessageType
+import io.element.android.libraries.matrix.api.timeline.item.event.isKeyVerificationRequest
 import io.element.android.libraries.matrix.impl.fixtures.factories.aRustAudioMessageContent
 import io.element.android.libraries.matrix.impl.fixtures.factories.aRustFileMessageContent
 import io.element.android.libraries.matrix.impl.fixtures.factories.aRustGalleryItemTypeAudio
@@ -77,6 +78,18 @@ class EventMessageMapperTest {
             MessageType.Other(msgtype = "m.custom", body = "custom body")
         )
         assertThat(result).isEqualTo(OtherMessageType(msgType = "m.custom", body = "custom body"))
+    }
+
+    @Test
+    fun `verification requests keep their type without a display body`() {
+        val result = sut.mapMessageType(
+            MessageType.Other(
+                msgtype = "m.key.verification.request",
+                body = "@alice:example.org is requesting to verify your key.",
+            )
+        )
+        assertThat(result.isKeyVerificationRequest).isTrue()
+        assertThat((result as OtherMessageType).body).isEmpty()
     }
 
     @Test

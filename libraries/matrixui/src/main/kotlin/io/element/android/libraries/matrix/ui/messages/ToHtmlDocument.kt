@@ -8,6 +8,7 @@
 
 package io.element.android.libraries.matrix.ui.messages
 
+import io.element.android.libraries.matrix.api.core.asUserDisplayName
 import io.element.android.libraries.matrix.api.permalink.PermalinkData
 import io.element.android.libraries.matrix.api.permalink.PermalinkParser
 import io.element.android.libraries.matrix.api.timeline.item.event.FormattedBody
@@ -57,8 +58,16 @@ private fun fixMentions(
     links.forEach {
         if (it.hasAttr("href")) {
             val link = permalinkParser.parse(it.attr("href"))
-            if (link is PermalinkData.UserLink && !it.text().startsWith("@")) {
-                it.prependText("@")
+            if (link is PermalinkData.UserLink) {
+                val label = it.text()
+                val isPrefixed = label.startsWith("@")
+                val prefixedLabel = if (isPrefixed) label else "@$label"
+                val shortLabel = prefixedLabel.asUserDisplayName()
+                if (shortLabel != prefixedLabel) {
+                    it.text(shortLabel)
+                } else if (!isPrefixed) {
+                    it.prependText("@")
+                }
             }
         }
     }

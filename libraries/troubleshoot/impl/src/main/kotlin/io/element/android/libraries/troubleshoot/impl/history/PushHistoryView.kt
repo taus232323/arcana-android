@@ -215,7 +215,7 @@ private fun PushHistoryItem(
                 )
                 Text(
                     modifier = Modifier.padding(start = 8.dp, top = 8.dp),
-                    text = pushHistoryItem.sessionId?.value ?: "No sessionId",
+                    text = pushHistoryItem.sessionId?.displayNameWithAt ?: "No sessionId",
                     color = ElementTheme.colors.textPrimary,
                     style = ElementTheme.typography.fontBodyMdRegular,
                 )

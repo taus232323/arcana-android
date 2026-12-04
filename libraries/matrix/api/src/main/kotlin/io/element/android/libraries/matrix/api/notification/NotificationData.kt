@@ -13,6 +13,7 @@ import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.core.SessionId
 import io.element.android.libraries.matrix.api.core.ThreadId
 import io.element.android.libraries.matrix.api.core.UserId
+import io.element.android.libraries.matrix.api.core.asUserDisplayName
 import io.element.android.libraries.matrix.api.room.RoomMembershipState
 import io.element.android.libraries.matrix.api.room.join.JoinRule
 import io.element.android.libraries.matrix.api.timeline.item.event.MessageType
@@ -43,8 +44,8 @@ data class NotificationData(
 ) {
     fun getDisambiguatedDisplayName(userId: UserId): String = when {
         senderDisplayName.isNullOrBlank() -> userId.displayNameWithAt
-        senderIsNameAmbiguous -> "$senderDisplayName (${userId.displayNameWithAt})"
-        else -> senderDisplayName
+        senderIsNameAmbiguous -> "${senderDisplayName.asUserDisplayName()} (${userId.displayNameWithAt})"
+        else -> senderDisplayName.asUserDisplayName()
     }
 }
 

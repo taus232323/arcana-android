@@ -121,7 +121,7 @@ private fun AnnotatedString.findMatrixPatternMatches(permalinkParser: PermalinkP
             MatrixPatternType.USER_ID -> {
                 val userId = UserId(match.value)
                 permalinkBuilder.permalinkForUser(userId).getOrNull()?.let {
-                    MentionNodeContent.User(displayText = match.value, userId = userId, permalinkUrl = it)
+                    MentionNodeContent.User(displayText = userId.displayNameWithAt, userId = userId, permalinkUrl = it)
                 }
             }
             MatrixPatternType.ROOM_ALIAS -> {
@@ -153,7 +153,7 @@ private fun AnnotatedString.findPermalinkMatches(
         val mention = when (val permalink = permalinkParser.parse(url)) {
             is PermalinkData.UserLink -> permalinkBuilder.permalinkForUser(permalink.userId).getOrNull()?.let {
                 MentionNodeContent.User(
-                    displayText = permalink.userId.value,
+                    displayText = permalink.userId.displayNameWithAt,
                     userId = permalink.userId,
                     permalinkUrl = it,
                 )

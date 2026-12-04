@@ -43,6 +43,7 @@ import io.element.android.libraries.designsystem.theme.components.ButtonSize
 import io.element.android.libraries.designsystem.theme.components.OutlinedButton
 import io.element.android.libraries.designsystem.theme.components.Text
 import io.element.android.libraries.matrix.api.core.UserId
+import io.element.android.libraries.matrix.api.core.asUserDisplayName
 import io.element.android.libraries.matrix.api.user.DisplayedStatus
 import io.element.android.libraries.matrix.ui.model.toText
 import io.element.android.libraries.testtags.TestTags
@@ -63,6 +64,7 @@ fun UserProfileHeaderSection(
     modifier: Modifier = Modifier
 ) {
     val displayUserId = userId.displayNameWithAt
+    val displayName = userName?.asUserDisplayName()
 
     Column(
         modifier = modifier
@@ -71,7 +73,7 @@ fun UserProfileHeaderSection(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Avatar(
-            avatarData = AvatarData(userId.value, userName, avatarUrl, AvatarSize.UserHeader),
+            avatarData = AvatarData(userId.value, displayName, avatarUrl, AvatarSize.UserHeader),
             avatarType = AvatarType.User,
             contentDescription = stringResource(CommonStrings.a11y_user_avatar),
             modifier = Modifier
@@ -92,14 +94,14 @@ fun UserProfileHeaderSection(
                 .testTag(TestTags.memberDetailAvatar)
         )
         Spacer(modifier = Modifier.height(24.dp))
-        if (userName != null) {
+        if (displayName != null) {
             Text(
                 modifier = Modifier
                     .clipToBounds()
                     .semantics {
                         heading()
                     },
-                text = userName,
+                text = displayName,
                 style = ElementTheme.typography.fontHeadingLgBold,
                 textAlign = TextAlign.Center,
             )

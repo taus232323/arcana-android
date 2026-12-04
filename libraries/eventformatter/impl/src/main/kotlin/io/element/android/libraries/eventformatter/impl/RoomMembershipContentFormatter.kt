@@ -10,6 +10,7 @@ package io.element.android.libraries.eventformatter.impl
 
 import dev.zacsweers.metro.Inject
 import io.element.android.libraries.matrix.api.MatrixClient
+import io.element.android.libraries.matrix.api.core.asUserDisplayName
 import io.element.android.libraries.matrix.api.timeline.item.event.MembershipChange
 import io.element.android.libraries.matrix.api.timeline.item.event.RoomMembershipContent
 import io.element.android.services.toolbox.api.strings.StringProvider
@@ -27,7 +28,7 @@ class RoomMembershipContentFormatter(
     ): CharSequence? {
         val userId = membershipContent.userId
         val memberIsYou = matrixClient.isMe(userId)
-        val userDisplayNameOrId = membershipContent.userDisplayName ?: userId.displayNameWithAt
+        val userDisplayNameOrId = membershipContent.userDisplayName?.asUserDisplayName() ?: userId.displayNameWithAt
         val reason = membershipContent.reason?.takeIf { it.isNotBlank() }
         return when (membershipContent.change) {
             MembershipChange.JOINED -> if (memberIsYou) {

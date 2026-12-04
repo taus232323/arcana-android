@@ -18,6 +18,7 @@ import io.element.android.compound.theme.ElementTheme
 import io.element.android.libraries.designsystem.components.avatar.AvatarData
 import io.element.android.libraries.designsystem.components.avatar.AvatarSize
 import io.element.android.libraries.matrix.api.core.UserId
+import io.element.android.libraries.matrix.api.core.asUserDisplayName
 import io.element.android.libraries.matrix.api.room.RoomMember
 import io.element.android.libraries.matrix.ui.R
 
@@ -30,7 +31,8 @@ data class InviteSender(
     @Composable
     @ReadOnlyComposable
     fun annotatedString(): AnnotatedString {
-        val text = stringResource(R.string.screen_invites_invited_you, displayName, userId.displayNameWithAt)
+        val inviterName = displayName.asUserDisplayName()
+        val text = stringResource(R.string.screen_invites_invited_you, inviterName, userId.displayNameWithAt)
         val senderNameStart = stringResource(R.string.screen_invites_invited_you).indexOf($$"%1$s")
         return AnnotatedString(
             text = text,
@@ -41,7 +43,7 @@ data class InviteSender(
                         color = ElementTheme.colors.textPrimary
                     ),
                     start = senderNameStart,
-                    end = senderNameStart + displayName.length
+                    end = senderNameStart + inviterName.length
                 )
             )
         )

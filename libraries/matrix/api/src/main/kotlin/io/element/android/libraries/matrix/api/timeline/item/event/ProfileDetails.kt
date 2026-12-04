@@ -10,6 +10,7 @@ package io.element.android.libraries.matrix.api.timeline.item.event
 
 import androidx.compose.runtime.Immutable
 import io.element.android.libraries.matrix.api.core.UserId
+import io.element.android.libraries.matrix.api.core.asUserDisplayName
 import io.element.android.libraries.matrix.api.user.DisplayedStatus
 import io.element.android.libraries.matrix.api.user.MatrixUser
 
@@ -41,8 +42,8 @@ fun ProfileDetails.getDisambiguatedDisplayName(userId: UserId): String {
     return when (this) {
         is ProfileDetails.Ready -> when {
             displayName == null -> userId.displayNameWithAt
-            displayNameAmbiguous -> "$displayName (${userId.displayNameWithAt})"
-            else -> displayName
+            displayNameAmbiguous -> "${displayName.asUserDisplayName()} (${userId.displayNameWithAt})"
+            else -> displayName.asUserDisplayName()
         }
         ProfileDetails.Unavailable,
         ProfileDetails.Pending,

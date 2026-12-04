@@ -198,11 +198,11 @@ class DefaultHtmlMessageParserTest : RobolectricTest() {
             permalinkParser,
         )
         val paragraph = document.children[0] as ParagraphNode
-        assertThat(paragraph.text.text).isEqualTo("Alice, @bob:example.org and @room")
+        assertThat(paragraph.text.text).isEqualTo("Alice, @bob and @room")
         assertThat(paragraph.inlineContent.values).containsExactly(
             MentionNodeContent.User(displayText = "Alice", userId = alice, permalinkUrl = "https://matrix.to/#/@alice:example.org"),
             MentionNodeContent.User(
-                displayText = "@bob:example.org",
+                displayText = "@bob",
                 userId = UserId("@bob:example.org"),
                 permalinkUrl = "https://matrix.to/#/@bob:example.org"
             ),
@@ -269,10 +269,10 @@ class DefaultHtmlMessageParserTest : RobolectricTest() {
     fun `formatPlainText pillifies the mentions in the text`() {
         val document = createParser().formatPlainText("Hi @bob:example.org, join #room:example.org")!!
         val paragraph = document.children.single() as ParagraphNode
-        assertThat(paragraph.text.text).isEqualTo("Hi @bob:example.org, join #room:example.org")
+        assertThat(paragraph.text.text).isEqualTo("Hi @bob, join #room:example.org")
         assertThat(paragraph.inlineContent.values).containsExactly(
             MentionNodeContent.User(
-                displayText = "@bob:example.org",
+                displayText = "@bob",
                 userId = UserId("@bob:example.org"),
                 permalinkUrl = "https://matrix.to/#/@bob:example.org"
             ),

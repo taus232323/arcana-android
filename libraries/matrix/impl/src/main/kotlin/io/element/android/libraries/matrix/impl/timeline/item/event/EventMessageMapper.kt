@@ -25,6 +25,7 @@ import io.element.android.libraries.matrix.api.timeline.item.event.OtherMessageT
 import io.element.android.libraries.matrix.api.timeline.item.event.TextMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.VideoMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.VoiceMessageType
+import io.element.android.libraries.matrix.api.timeline.item.event.isKeyVerificationRequest
 import io.element.android.libraries.matrix.impl.media.map
 import io.element.android.libraries.matrix.impl.room.location.into
 import io.element.android.libraries.matrix.impl.timeline.reply.InReplyToMapper
@@ -44,7 +45,7 @@ class EventMessageMapper {
         val type = it.content.msgType.use(this::mapMessageType)
         val inReplyToEvent: InReplyTo? = inReplyTo?.use(inReplyToMapper::map)
         MessageContent(
-            body = it.content.body,
+            body = if (type.isKeyVerificationRequest) "" else it.content.body,
             inReplyTo = inReplyToEvent,
             isEdited = it.content.isEdited,
             threadInfo = threadInfo,
@@ -121,7 +122,8 @@ class EventMessageMapper {
             )
         }
         is MessageType.Other -> {
-            OtherMessageType(type.msgtype, type.body)
+            val message = OtherMessageType(type.msgtype, type.body)
+            if (message.isKeyVerificationRequest) message.copy(body = "") else message
         }
         is MessageType.Gallery -> {
             GalleryMessageType(

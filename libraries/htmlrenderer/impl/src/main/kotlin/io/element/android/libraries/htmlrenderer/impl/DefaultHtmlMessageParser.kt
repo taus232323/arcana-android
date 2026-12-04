@@ -28,6 +28,7 @@ import io.element.android.libraries.htmlrenderer.api.MentionNodeContent
 import io.element.android.libraries.htmlrenderer.api.ParagraphNode
 import io.element.android.libraries.htmlrenderer.api.QuoteNode
 import io.element.android.libraries.htmlrenderer.api.spans.InlineCodeSpanStyle
+import io.element.android.libraries.matrix.api.core.asUserDisplayName
 import io.element.android.libraries.matrix.api.permalink.PermalinkBuilder
 import io.element.android.libraries.matrix.api.permalink.PermalinkData
 import io.element.android.libraries.matrix.api.permalink.PermalinkParser
@@ -205,7 +206,7 @@ class DefaultHtmlMessageParser(
         private fun resolveMention(element: Element, href: String): MentionNodeContent? {
             return when (val permalink = permalinkParser.parse(href)) {
                 is PermalinkData.UserLink -> MentionNodeContent.User(
-                    displayText = element.text(),
+                    displayText = element.text().asUserDisplayName(),
                     userId = permalink.userId,
                     permalinkUrl = href,
                 )

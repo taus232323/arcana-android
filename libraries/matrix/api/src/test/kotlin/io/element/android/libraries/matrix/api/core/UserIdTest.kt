@@ -15,6 +15,14 @@ class UserIdTest {
     fun `valid user id`() {
         val userId = UserId("@alice:example.org")
         assertThat(userId.extractedDisplayName).isEqualTo("alice")
+        assertThat(userId.displayNameWithAt).isEqualTo("@alice")
         assertThat(userId.domainName).isEqualTo("example.org")
+    }
+
+    @Test
+    fun `only a complete Matrix user ID is shortened in a display name`() {
+        assertThat("@alice:celesteai.ru".asUserDisplayName()).isEqualTo("@alice")
+        assertThat("Alice: Design".asUserDisplayName()).isEqualTo("Alice: Design")
+        assertThat("alice@example.org".asUserDisplayName()).isEqualTo("alice@example.org")
     }
 }

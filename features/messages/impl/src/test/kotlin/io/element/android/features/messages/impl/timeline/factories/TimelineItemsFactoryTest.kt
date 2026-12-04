@@ -142,10 +142,10 @@ class TimelineItemsFactoryTest {
                 event = anEventTimelineItem(
                     sender = A_USER_ID,
                     content = aMessageContent(
-                        body = "Alice is requesting to verify your key, but your client does not support in-chat key verification.",
+                        body = "@alice:example.org is requesting to verify your key, but your client does not support in-chat key verification.",
                         messageType = OtherMessageType(
                             msgType = "m.key.verification.request",
-                            body = "Alice is requesting to verify your key, but your client does not support in-chat key verification.",
+                            body = "@alice:example.org is requesting to verify your key, but your client does not support in-chat key verification.",
                         ),
                     ),
                 ),

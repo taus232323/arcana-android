@@ -23,7 +23,7 @@ import io.element.android.libraries.core.coroutine.CoroutineDispatchers
 import io.element.android.libraries.matrix.api.timeline.MatrixTimelineItem
 import io.element.android.libraries.matrix.api.timeline.item.event.EventTimelineItem
 import io.element.android.libraries.matrix.api.timeline.item.event.MessageContent
-import io.element.android.libraries.matrix.api.timeline.item.event.OtherMessageType
+import io.element.android.libraries.matrix.api.timeline.item.event.isKeyVerificationRequest
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.Flow
@@ -131,6 +131,5 @@ class TimelineItemsFactory(
 }
 
 private fun EventTimelineItem.isKeyVerificationRequest(): Boolean {
-    val messageType = (content as? MessageContent)?.type
-    return messageType is OtherMessageType && messageType.isKeyVerificationRequest
+    return (content as? MessageContent)?.type?.isKeyVerificationRequest == true
 }

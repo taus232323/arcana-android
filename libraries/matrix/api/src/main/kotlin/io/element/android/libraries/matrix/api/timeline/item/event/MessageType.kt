@@ -128,11 +128,10 @@ sealed interface GalleryItemType {
 data class OtherMessageType(
     val msgType: String,
     val body: String,
-) : MessageType {
-    /**
-     * A `m.key.verification.request` carries a body meant for clients that cannot handle in-chat
-     * verification, so it must not be rendered as a message.
-     */
-    val isKeyVerificationRequest: Boolean
-        get() = msgType == "m.key.verification.request"
-}
+) : MessageType
+
+/**
+ * The body of a verification request is a fallback for clients without in-chat verification.
+ */
+val MessageType.isKeyVerificationRequest: Boolean
+    get() = this is OtherMessageType && msgType == "m.key.verification.request"

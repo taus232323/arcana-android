@@ -46,6 +46,7 @@ import io.element.android.libraries.designsystem.preview.ElementPreview
 import io.element.android.libraries.designsystem.preview.PreviewsDayNight
 import io.element.android.libraries.designsystem.theme.components.Icon
 import io.element.android.libraries.designsystem.theme.components.Text
+import io.element.android.libraries.matrix.api.core.asUserDisplayName
 import io.element.android.libraries.ui.strings.CommonStrings
 
 /**
@@ -81,7 +82,7 @@ internal fun IncomingCallScreen(
             )
             Spacer(modifier = Modifier.height(24.dp))
             Text(
-                text = notificationData.senderName ?: notificationData.senderId.value,
+                text = notificationData.senderName?.asUserDisplayName() ?: notificationData.senderId.displayNameWithAt,
                 style = ElementTheme.typography.fontHeadingMdBold,
                 textAlign = TextAlign.Center,
             )
