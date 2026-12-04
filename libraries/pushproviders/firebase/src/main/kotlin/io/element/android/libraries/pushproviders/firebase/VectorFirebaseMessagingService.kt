@@ -36,6 +36,7 @@ class VectorFirebaseMessagingService : FirebaseMessagingService() {
         bindings<VectorFirebaseMessagingServiceBindings>().inject(this)
     }
 
+    @Suppress("OVERRIDE_DEPRECATION")
     override fun onNewToken(token: String) {
         Timber.tag(loggerTag.value).w("New Firebase token")
         coroutineScope.launch {

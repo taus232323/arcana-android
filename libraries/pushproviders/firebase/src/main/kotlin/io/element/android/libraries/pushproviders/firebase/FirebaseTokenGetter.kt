@@ -28,6 +28,7 @@ interface FirebaseTokenGetter {
 class DefaultFirebaseTokenGetter(
     private val isPlayServiceAvailable: IsPlayServiceAvailable,
 ) : FirebaseTokenGetter {
+    @Suppress("DEPRECATION")
     override suspend fun get(): String {
         // 'app should always check the device for a compatible Google Play services APK before accessing Google Play services features'
         isPlayServiceAvailable.checkAvailableOrThrow()

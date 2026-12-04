@@ -27,6 +27,7 @@ interface FirebaseTokenDeleter {
 class DefaultFirebaseTokenDeleter(
     private val isPlayServiceAvailable: IsPlayServiceAvailable,
 ) : FirebaseTokenDeleter {
+    @Suppress("DEPRECATION")
     override suspend fun delete() {
         // 'app should always check the device for a compatible Google Play services APK before accessing Google Play services features'
         isPlayServiceAvailable.checkAvailableOrThrow()

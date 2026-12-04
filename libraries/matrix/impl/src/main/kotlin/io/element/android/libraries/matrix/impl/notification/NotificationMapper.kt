@@ -47,7 +47,7 @@ class NotificationMapper(
                     senderDisplayName = item.senderInfo.displayName,
                     senderIsNameAmbiguous = item.senderInfo.isNameAmbiguous,
                     roomAvatarUrl = item.roomInfo.avatarUrl ?: item.senderInfo.avatarUrl.takeIf { item.roomInfo.isDm },
-                    roomDisplayName = item.roomInfo.displayName?.asUserDisplayName(),
+                    roomDisplayName = item.roomInfo.displayName.asUserDisplayName(),
                     isDirect = item.roomInfo.isDirect,
                     isDm = item.roomInfo.isDm,
                     isSpace = item.roomInfo.isSpace,
